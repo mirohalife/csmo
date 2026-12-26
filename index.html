@@ -30,187 +30,249 @@
       --warn: #b88600;
       --bad: #c82333;
     }
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      -webkit-touch-callout: default;
+    }
     body {
       margin: 0;
       font-family: Inter, system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
+      position: sticky; top: 0; z-index: 20;
+      background: var(--panel); border-bottom: 1px solid var(--border);
+      padding: 10px 14px; display: flex; gap: 8px; align-items: center; justify-content: space-between;
     }
-    .brand { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; white-space: nowrap; }
+    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.4px; }
     .brand span { color: var(--accent); }
-    .header-right { display: flex; gap: 6px; align-items: center; }
     main { max-width: 1120px; margin: 12px auto; padding: 0 12px; }
     .bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 12px;
-      background: var(--panel);
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      display: flex; gap: 8px; align-items: center; margin-bottom: 12px;
+      background: var(--panel); padding: 10px; border-radius: 10px; border: 1px solid var(--border);
     }
     input, select, textarea, button.action {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 13px;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 11px; border-radius: 8px; font-size: 13px;
+      transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease;
     }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
     button.action { background: var(--accent); border-color: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
-    button.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); cursor: pointer; padding: 6px 10px; border-radius: 8px; font-size: 12px; }
-    button.danger { background: var(--bad); border-color: var(--bad); }
+    button.action:active, button.ghost:active { transform: scale(0.98); }
+    button.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); cursor: pointer; padding: 7px 11px; border-radius: 8px; font-size: 12px; }
+    button.danger-full {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #b52b38;
+      background: var(--bad); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+    button.danger-full:hover { opacity: 0.92; }
+    button.danger-full:active { transform: scale(0.99); }
+
+    /* Кастомный выпадающий список (без андроидного диалога) */
+    .dd { position: relative; }
+    .dd-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 12px; border-radius: 9px; font-size: 13px; cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .dd-btn:hover { border-color: var(--accent); }
+    .dd-menu {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 90;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 4px; display: flex; flex-direction: column; gap: 2px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.45); animation: fadeSlideUp 0.16s ease;
+    }
+    .dd-item {
+      width: 100%; text-align: left; background: transparent; border: 0;
+      color: var(--text); padding: 8px 10px; border-radius: 7px; font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .dd-item:hover, .dd-item.active { background: var(--panel-2); color: var(--accent); font-weight: 600; }
+
+    /* Тёмные кастомные чекбоксы */
+    .check-row {
+      display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; font-size: 13px;
+    }
+    .check-row input[type="checkbox"] {
+      appearance: none; -webkit-appearance: none;
+      width: 18px; height: 18px; min-width: 18px; border-radius: 5px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      display: grid; place-content: center; cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .check-row input[type="checkbox"]::before {
+      content: ""; width: 9px; height: 9px; border-radius: 2px;
+      transform: scale(0); background: var(--accent); transition: transform 0.18s ease;
+    }
+    .check-row input[type="checkbox"]:checked { border-color: var(--accent); background: #141c29; }
+    .check-row input[type="checkbox"]:checked::before { transform: scale(1); }
+
+    section:not(.hidden) { animation: fadeSlideUp 0.24s ease; }
     .table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { color: var(--muted); background: var(--panel-2); cursor: pointer; }
+    th { color: var(--muted); background: var(--panel-2); }
     .rating-good { color: var(--good); font-weight: 700; }
-    .rating-mid { color: var(--warn); font-weight: 700; }
-    .rating-bad { color: var(--bad); font-weight: 700; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
     }
-    .profile-top { display: flex; gap: 12px; align-items: center; }
+    .profile-hero { display: flex; gap: 14px; align-items: center; }
+    .avatar-box { position: relative; width: 74px; height: 74px; flex-shrink: 0; }
     .avatar {
-      width: 68px; height: 68px; border-radius: 50%; object-fit: cover;
-      background: var(--panel-2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 22px; flex-shrink: 0;
+      width: 74px; height: 74px; border-radius: 50%; object-fit: cover;
+      background: var(--panel-2); border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 24px;
     }
-    .avatar-sm { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; vertical-align: middle; margin-right: 6px; background: var(--panel-2); }
-    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; background: var(--panel-2); border: 1px solid var(--border); }
-    .badge.verified { border-color: var(--good); color: var(--good); }
+    .edit-pencil {
+      position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%);
+      width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 13px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35); transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .edit-pencil:hover { transform: translateX(-50%) scale(1.08); background: var(--accent); color: #fff; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; background: var(--panel-2); border: 1px solid var(--border); }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
     .muted { color: var(--muted); font-size: 12px; }
     .hidden { display: none !important; }
-    #status-msg { margin-top: 10px; font-size: 13px; color: var(--warn); }
+    #status-msg { margin-top: 10px; font-size: 13px; color: var(--warn); min-height: 18px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60; background: rgba(6, 9, 14, 0.72);
+      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 14px;
+      animation: fadeIn 0.2s ease;
+    }
+    .modal-card {
+      width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px; animation: fadeSlideUp 0.24s ease;
+    }
+
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 80; background: var(--bg);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+      animation: fadeIn 0.25s ease;
+    }
+    .auth-card {
+      width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+      animation: fadeSlideUp 0.3s ease;
+    }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; }
+    .auth-tabs button { padding: 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; }
+    .auth-tabs button.active { background: var(--panel-2); color: var(--text); }
+    .google-btn {
+      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
 
     .bottom-nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      z-index: 30;
-      background: var(--panel);
-      border-top: 1px solid var(--border);
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: var(--panel); border-top: 1px solid var(--border);
       padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      gap: 4px;
-      backdrop-filter: blur(10px);
+      display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
     }
     .bottom-nav button {
-      background: transparent;
-      border: 0;
-      color: var(--muted);
-      padding: 6px 2px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 11px;
+      background: transparent; border: 0; color: var(--muted); padding: 6px 2px; border-radius: 8px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px;
+      transition: background 0.2s ease, color 0.2s ease;
     }
-    .bottom-nav button.active {
-      background: var(--panel-2);
-      color: var(--text);
-      outline: 1px solid var(--border);
-    }
+    .bottom-nav button.active { background: var(--panel-2); color: var(--text); outline: 1px solid var(--border); }
   </style>
 </head>
 <body>
+  <div class="auth-overlay hidden" id="auth-screen">
+    <div class="auth-card">
+      <div class="row">
+        <div class="brand">CSMO <span>HLTV</span></div>
+        <div class="dd" data-dd="auth-lang" style="min-width:104px">
+          <button type="button" class="dd-btn"><span class="dd-label">🇷🇺 RU</span><span>▾</span></button>
+          <div class="dd-menu hidden">
+            <button type="button" class="dd-item" data-val="ru">🇷🇺 RU</button>
+            <button type="button" class="dd-item" data-val="uk">🇺🇦 UK</button>
+            <button type="button" class="dd-item" data-val="en">🇬🇧 EN</button>
+            <button type="button" class="dd-item" data-val="tr">🇹🇷 TR</button>
+          </div>
+        </div>
+      </div>
+      <div class="muted" id="auth-subtitle">Привяжите Google-аккаунт для входа или регистрации</div>
+      <div class="auth-tabs">
+        <button id="auth-tab-login" class="active">Log in</button>
+        <button id="auth-tab-signin">Sign in</button>
+      </div>
+      <input id="auth-email" type="email" placeholder="example@gmail.com" />
+      <button class="google-btn" id="btn-google-auth">G <span id="auth-cta">Войти через Google</span></button>
+      <div class="muted" id="auth-note">Позже добавим вход по телефону и WhatsApp</div>
+    </div>
+  </div>
+
   <header>
     <div class="brand">CSMO <span>HLTV</span></div>
-    <div class="header-right">
-      <select id="quick-lang" title="Language">
-        <option value="ru">🇷🇺 RU</option>
-        <option value="en">🇬🇧 EN</option>
-        <option value="uk">🇺🇦 UK</option>
-        <option value="tr">🇹🇷 TR</option>
-      </select>
-      <button class="ghost" id="btn-reload" data-i18n="refresh">Обновить</button>
-    </div>
+    <button class="ghost" id="btn-reload" data-i18n="refresh">Обновить</button>
   </header>
 
   <main>
     <div class="bar">
-      <input id="api-url" value="https://champion-darkroom-ducky.ngrok-free.dev" style="width:240px" />
-      <input id="search-input" data-i18n-ph="search" placeholder="Поиск команды или игрока..." style="flex:1;min-width:170px" />
+      <input id="search-input" data-i18n-ph="search" placeholder="Поиск команды или игрока..." style="flex:1" />
     </div>
 
-    <!-- RANKINGS -->
     <section id="tab-rankings" class="table-wrap">
       <table id="tbl-rankings">
         <thead>
           <tr>
-            <th data-sort="world_rank">#</th>
-            <th data-sort="name" data-i18n="team">Команда</th>
-            <th data-sort="country" data-i18n="country">Страна</th>
-            <th data-sort="wins">W</th>
-            <th data-sort="losses">L</th>
+            <th>#</th>
+            <th data-i18n="team">Команда</th>
+            <th data-i18n="country">Страна</th>
+            <th>W</th>
+            <th>L</th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </section>
 
-    <!-- TEAMS -->
-    <section id="tab-teams" class="grid hidden"></section>
-
-    <!-- PLAYERS -->
     <section id="tab-players" class="table-wrap hidden">
       <table id="tbl-players">
         <thead>
           <tr>
-            <th data-sort="nickname" data-i18n="player">Игрок</th>
-            <th data-sort="country" data-i18n="country">Страна</th>
-            <th data-sort="kd">K/D</th>
-            <th data-sort="adr">ADR</th>
-            <th data-sort="kast">KAST%</th>
-            <th data-sort="hs_pct">HS%</th>
-            <th data-sort="rating_20">Rating 2.0</th>
+            <th data-i18n="player">Игрок</th>
+            <th data-i18n="country">Страна</th>
+            <th>K/D</th>
+            <th>ADR</th>
+            <th>KAST%</th>
+            <th>HS%</th>
+            <th>Rating 2.0</th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </section>
 
-    <!-- MATCHES -->
     <section id="tab-matches" class="grid hidden"></section>
 
-    <!-- COMPARE -->
-    <section id="tab-compare" class="card hidden">
-      <div class="bar" style="margin:0">
-        <select id="cmp-p1"></select>
-        <select id="cmp-p2"></select>
-        <button class="action" id="btn-cmp" data-i18n="compare_btn">Сравнить</button>
-      </div>
-      <div id="cmp-result" class="table-wrap"></div>
-    </section>
-
-    <!-- LEADERBOARD -->
     <section id="tab-leaderboard" class="card hidden">
       <h3 data-i18n="leaderboard">Рейтинг пользователей</h3>
       <div class="table-wrap">
@@ -230,99 +292,71 @@
       <div id="pub-profile-box" class="card hidden"></div>
     </section>
 
-    <!-- PROFILE -->
     <section id="tab-profile" class="grid hidden">
       <div class="card">
-        <div class="profile-top">
-          <div id="my-avatar-wrap"></div>
+        <div class="profile-hero">
+          <div class="avatar-box">
+            <div id="my-avatar-wrap"></div>
+            <button class="edit-pencil" id="btn-open-edit" title="Edit">✎</button>
+          </div>
           <div>
             <div class="row">
               <strong id="my-name">—</strong>
               <span id="my-role" class="badge">user</span>
-              <span id="my-verified" class="badge verified hidden">✔ Verified</span>
             </div>
-            <div class="muted">@<span id="my-username">—</span> • ID: <strong id="my-custom-id">—</strong></div>
-            <div class="muted">TG ID: <span id="my-tg-id">—</span> • <span id="my-country">—</span></div>
+            <div class="muted">ID: <strong id="my-custom-id">—</strong> • TG: <span id="my-tg-id">—</span></div>
+            <div class="muted" id="my-google-mail">—</div>
+            <div class="muted" id="my-country">—</div>
           </div>
         </div>
         <p id="my-bio" class="muted"></p>
         <div class="row">
           <span class="badge"><span data-i18n="points">Очки</span>: <strong id="my-points">0</strong></span>
           <span class="badge"><span data-i18n="level">Уровень</span>: <strong id="my-level">1</strong></span>
-          <button class="ghost" id="btn-copy-link" data-i18n="copy_link">Копировать ссылку</button>
         </div>
-      </div>
-
-      <div class="card">
-        <h3 data-i18n="edit_profile">Редактирование профиля</h3>
-        <input id="prof-name" data-i18n-ph="nickname" placeholder="Никнейм" />
-        <input id="prof-country" data-i18n-ph="country" placeholder="Страна" />
-        <textarea id="prof-bio" rows="2" data-i18n-ph="bio" placeholder="О себе"></textarea>
-        <button class="action" id="btn-save-profile" data-i18n="save">Сохранить</button>
-
-        <hr style="border:0;border-top:1px solid var(--border);width:100%" />
-        <strong data-i18n="change_id">Смена уникального ID (1 раз в 7 дней)</strong>
-        <div id="id-cooldown-msg" class="muted"></div>
-        <div class="row">
-          <input id="new-custom-id" placeholder="new_id_123" style="flex:1" />
-          <button class="action" id="btn-change-id" data-i18n="change_id_btn">Сменить ID</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 data-i18n="avatar">Аватарка (JPG, PNG, WEBP)</h3>
-        <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" />
-        <img id="avatar-preview" class="avatar hidden" alt="preview" />
-        <div class="row">
-          <button class="action" id="btn-upload-avatar" data-i18n="upload">Загрузить</button>
-          <button class="ghost danger" id="btn-del-avatar" data-i18n="delete">Удалить</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3 data-i18n="history">История изменений</h3>
-        <div id="prof-history" class="muted"></div>
       </div>
     </section>
 
-    <!-- SETTINGS -->
     <section id="tab-settings" class="grid hidden">
       <div class="card">
         <h3 data-i18n="language">Язык интерфейса</h3>
-        <select id="set-lang">
-          <option value="ru">🇷🇺 Русский</option>
-          <option value="en">🇬🇧 English</option>
-          <option value="uk">🇺🇦 Українська</option>
-          <option value="tr">🇹🇷 Türkçe</option>
-        </select>
+        <div class="dd" data-dd="set-lang">
+          <button type="button" class="dd-btn"><span class="dd-label">🇷🇺 Русский</span><span>▾</span></button>
+          <div class="dd-menu hidden">
+            <button type="button" class="dd-item" data-val="ru">🇷🇺 Русский</button>
+            <button type="button" class="dd-item" data-val="uk">🇺🇦 Українська</button>
+            <button type="button" class="dd-item" data-val="en">🇬🇧 English</button>
+            <button type="button" class="dd-item" data-val="tr">🇹🇷 Türkçe</button>
+          </div>
+        </div>
 
         <h3 data-i18n="theme">Тема</h3>
-        <select id="set-theme">
-          <option value="dark">Dark</option>
-          <option value="light">Light</option>
-          <option value="auto">Auto</option>
-        </select>
+        <div class="dd" data-dd="set-theme">
+          <button type="button" class="dd-btn"><span class="dd-label">Dark</span><span>▾</span></button>
+          <div class="dd-menu hidden">
+            <button type="button" class="dd-item" data-val="dark">Dark</button>
+            <button type="button" class="dd-item" data-val="light">Light</button>
+            <button type="button" class="dd-item" data-val="auto">Auto</button>
+          </div>
+        </div>
         <button class="action" id="btn-save-settings" data-i18n="save">Сохранить</button>
       </div>
 
       <div class="card">
         <h3 data-i18n="privacy">Приватность и уведомления</h3>
-        <label><input type="checkbox" id="priv-hide-id" /> <span data-i18n="hide_id">Скрывать ID в публичном профиле</span></label>
-        <label><input type="checkbox" id="priv-hide-avatar" /> <span data-i18n="hide_avatar">Скрывать аватарку</span></label>
-        <label><input type="checkbox" id="priv-hide-stats" /> <span data-i18n="hide_stats">Скрывать очки и уровень</span></label>
-        <label><input type="checkbox" id="notif-points" /> <span data-i18n="notif_points">Уведомления об очках</span></label>
-        <label><input type="checkbox" id="notif-events" /> <span data-i18n="notif_events">Уведомления о событиях</span></label>
+        <label class="check-row"><input type="checkbox" id="priv-hide-id" /> <span data-i18n="hide_id">Скрывать ID в публичном профиле</span></label>
+        <label class="check-row"><input type="checkbox" id="priv-hide-avatar" /> <span data-i18n="hide_avatar">Скрывать аватарку</span></label>
+        <label class="check-row"><input type="checkbox" id="priv-hide-stats" /> <span data-i18n="hide_stats">Скрывать очки и уровень</span></label>
+        <label class="check-row"><input type="checkbox" id="notif-points" /> <span data-i18n="notif_points">Уведомления об очках</span></label>
+        <label class="check-row"><input type="checkbox" id="notif-events" /> <span data-i18n="notif_events">Уведомления о событиях</span></label>
         <button class="action" id="btn-save-privacy" data-i18n="save">Сохранить</button>
       </div>
 
-      <div class="card">
-        <h3 data-i18n="security">Безопасность</h3>
-        <div class="muted" id="last-login-msg"></div>
-        <button class="ghost" id="btn-logout" data-i18n="logout">Выйти из сессии</button>
+      <div class="card" style="grid-column: 1 / -1;">
+        <button class="danger-full" id="btn-logout-account" data-i18n="logout_account">Выйти из аккаунта</button>
       </div>
     </section>
 
-    <!-- CONSOLE (HIDDEN FOR REGULAR USERS) -->
     <section id="tab-console" class="grid hidden">
       <div class="card">
         <h3>Команды / Игроки</h3>
@@ -330,7 +364,6 @@
         <input id="t-country" placeholder="Country" />
         <input id="t-rank" type="number" value="10" />
         <button class="action" id="btn-add-team">+ Team</button>
-        <hr style="border:0;border-top:1px solid var(--border);width:100%" />
         <input id="p-nick" placeholder="Player nick" />
         <input id="p-country" placeholder="Country" />
         <input id="p-rating" type="number" step="0.01" value="1.15" />
@@ -338,42 +371,65 @@
         <input id="p-adr" type="number" step="0.1" value="82.0" />
         <button class="action" id="btn-add-player">+ Player</button>
       </div>
-
       <div class="card">
         <h3>Очки / Бан</h3>
         <input id="pt-tg" type="number" placeholder="TG ID" />
         <input id="pt-delta" type="number" placeholder="Delta" />
         <input id="pt-reason" placeholder="Reason" />
-        <label class="muted"><input type="checkbox" id="pt-confirm" /> Confirm >=1000</label>
+        <label class="check-row"><input type="checkbox" id="pt-confirm" /> Confirm &gt;=1000</label>
         <button class="action" id="btn-points">Points</button>
         <input id="ban-tg" type="number" placeholder="TG ID" />
         <input id="ban-reason" placeholder="Ban reason" />
-        <label class="muted"><input type="checkbox" id="ban-perm" /> Permanent</label>
-        <label class="muted"><input type="checkbox" id="ban-confirm" /> Confirm perm</label>
-        <button class="action danger" id="btn-ban">Ban</button>
+        <label class="check-row"><input type="checkbox" id="ban-perm" /> Permanent</label>
+        <label class="check-row"><input type="checkbox" id="ban-confirm" /> Confirm perm</label>
+        <button class="danger-full" id="btn-ban">Ban</button>
       </div>
-
       <div class="card" id="dev-only-box">
-        <h3>Roles & Force ID (Dev/Owner)</h3>
+        <h3>Roles & Force ID</h3>
         <input id="role-tg" type="number" placeholder="Target TG ID" />
-        <select id="role-val">
-          <option value="user">user</option>
-          <option value="moderator">moderator</option>
-          <option value="admin">admin</option>
-          <option value="developer">developer</option>
-        </select>
+        <div class="dd" data-dd="role-val">
+          <button type="button" class="dd-btn"><span class="dd-label">user</span><span>▾</span></button>
+          <div class="dd-menu hidden">
+            <button type="button" class="dd-item" data-val="user">user</button>
+            <button type="button" class="dd-item" data-val="moderator">moderator</button>
+            <button type="button" class="dd-item" data-val="admin">admin</button>
+            <button type="button" class="dd-item" data-val="developer">developer</button>
+          </div>
+        </div>
         <button class="action" id="btn-set-role">Set Role</button>
         <input id="fid-tg" type="number" placeholder="Target TG ID" />
         <input id="fid-val" placeholder="New custom ID" />
         <button class="action" id="btn-force-id">Force ID</button>
         <button class="action" id="btn-backup">Backup DB</button>
-        <button class="ghost" id="btn-audit">Audit Log</button>
-        <pre id="audit-out" class="muted" style="max-height:180px;overflow:auto;margin:0"></pre>
       </div>
     </section>
 
     <div id="status-msg"></div>
   </main>
+
+  <div class="modal-backdrop hidden" id="edit-modal">
+    <div class="modal-card">
+      <div class="row">
+        <strong data-i18n="edit_profile">Редактирование профиля</strong>
+        <button class="ghost" id="btn-close-edit">✕</button>
+      </div>
+      <input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" />
+      <img id="avatar-preview" class="avatar hidden" alt="preview" />
+      <div class="row">
+        <button class="action" id="btn-upload-avatar" data-i18n="upload">Загрузить аву</button>
+        <button class="ghost" id="btn-del-avatar" data-i18n="delete">Удалить аву</button>
+      </div>
+      <input id="prof-name" placeholder="Никнейм" />
+      <input id="prof-country" placeholder="Страна" />
+      <textarea id="prof-bio" rows="2" placeholder="О себе"></textarea>
+      <button class="action" id="btn-save-profile" data-i18n="save">Сохранить</button>
+      <div class="muted" id="id-cooldown-msg"></div>
+      <div class="row">
+        <input id="new-custom-id" placeholder="new_id_123" style="flex:1" />
+        <button class="action" id="btn-change-id" data-i18n="change_id_btn">Сменить ID</button>
+      </div>
+    </div>
+  </div>
 
   <nav class="bottom-nav" id="bottom-nav">
     <button data-tab="rankings" class="active">🏆<span data-i18n="nav_rank">Рейтинг</span></button>
@@ -386,54 +442,57 @@
   </nav>
 
   <script>
+    const API_BASE = "https://champion-darkroom-ducky.ngrok-free.dev";
+    const LANG_LABELS = { ru: "🇷🇺 Русский", uk: "🇺🇦 Українська", en: "🇬🇧 English", tr: "🇹🇷 Türkçe" };
+    const LANG_SHORT = { ru: "🇷🇺 RU", uk: "🇺🇦 UK", en: "🇬🇧 EN", tr: "🇹🇷 TR" };
     const I18N = {
       ru: {
         refresh: "Обновить", search: "Поиск команды или игрока...", team: "Команда", country: "Страна",
-        player: "Игрок", compare_btn: "Сравнить", leaderboard: "Рейтинг пользователей", level: "Уровень",
-        points: "Очки", copy_link: "Копировать ссылку", edit_profile: "Редактирование профиля",
-        nickname: "Никнейм", bio: "О себе", save: "Сохранить", change_id: "Смена уникального ID (1 раз в 7 дней)",
-        change_id_btn: "Сменить ID", avatar: "Аватарка (JPG, PNG, WEBP)", upload: "Загрузить", delete: "Удалить",
-        history: "История изменений", language: "Язык интерфейса", theme: "Тема", privacy: "Приватность и уведомления",
-        hide_id: "Скрывать ID в публичном профиле", hide_avatar: "Скрывать аватарку", hide_stats: "Скрывать очки и уровень",
-        notif_points: "Уведомления об очках", notif_events: "Уведомления о событиях", security: "Безопасность", logout: "Выйти из сессии",
-        nav_rank: "Рейтинг", nav_players: "Игроки", nav_matches: "Матчи", nav_top: "Топ",
-        nav_profile: "Профиль", nav_settings: "Настройки", nav_console: "Консоль"
-      },
-      en: {
-        refresh: "Refresh", search: "Search team or player...", team: "Team", country: "Country",
-        player: "Player", compare_btn: "Compare", leaderboard: "User Leaderboard", level: "Level",
-        points: "Points", copy_link: "Copy link", edit_profile: "Edit profile",
-        nickname: "Nickname", bio: "Bio", save: "Save", change_id: "Change custom ID (once per 7 days)",
-        change_id_btn: "Change ID", avatar: "Avatar (JPG, PNG, WEBP)", upload: "Upload", delete: "Delete",
-        history: "Change history", language: "Interface language", theme: "Theme", privacy: "Privacy & notifications",
-        hide_id: "Hide ID in public profile", hide_avatar: "Hide avatar", hide_stats: "Hide points & level",
-        notif_points: "Points notifications", notif_events: "Event notifications", security: "Security", logout: "Log out",
-        nav_rank: "Rankings", nav_players: "Players", nav_matches: "Matches", nav_top: "Top",
-        nav_profile: "Profile", nav_settings: "Settings", nav_console: "Console"
+        player: "Игрок", leaderboard: "Рейтинг пользователей", level: "Уровень", points: "Очки",
+        edit_profile: "Редактирование профиля", save: "Сохранить", upload: "Загрузить аву", delete: "Удалить аву",
+        change_id_btn: "Сменить ID", language: "Язык интерфейса", theme: "Тема",
+        privacy: "Приватность и уведомления", hide_id: "Скрывать ID в публичном профиле",
+        hide_avatar: "Скрывать аватарку", hide_stats: "Скрывать очки и уровень",
+        notif_points: "Уведомления об очках", notif_events: "Уведомления о событиях",
+        logout_account: "Выйти из аккаунта", nav_rank: "Рейтинг", nav_players: "Игроки",
+        nav_matches: "Матчи", nav_top: "Топ", nav_profile: "Профиль", nav_settings: "Настройки", nav_console: "Консоль",
+        auth_sub: "Привяжите Google-аккаунт для входа или регистрации", auth_login: "Войти через Google", auth_signin: "Зарегистрироваться через Google"
       },
       uk: {
         refresh: "Оновити", search: "Пошук команди або гравця...", team: "Команда", country: "Країна",
-        player: "Гравець", compare_btn: "Порівняти", leaderboard: "Рейтинг користувачів", level: "Рівень",
-        points: "Очки", copy_link: "Копіювати посилання", edit_profile: "Редагування профілю",
-        nickname: "Нікнейм", bio: "Про себе", save: "Зберегти", change_id: "Зміна унікального ID (1 раз на 7 днів)",
-        change_id_btn: "Змінити ID", avatar: "Аватарка (JPG, PNG, WEBP)", upload: "Завантажити", delete: "Видалити",
-        history: "Історія змін", language: "Мова інтерфейсу", theme: "Тема", privacy: "Приватність і сповіщення",
-        hide_id: "Приховувати ID у публічному профілі", hide_avatar: "Приховувати аватарку", hide_stats: "Приховувати очки та рівень",
-        notif_points: "Сповіщення про бали", notif_events: "Сповіщення про події", security: "Безпека", logout: "Вийти з сесії",
-        nav_rank: "Рейтинг", nav_players: "Гравці", nav_matches: "Матчі", nav_top: "Топ",
-        nav_profile: "Профіль", nav_settings: "Налаштування", nav_console: "Консоль"
+        player: "Гравець", leaderboard: "Рейтинг користувачів", level: "Рівень", points: "Очки",
+        edit_profile: "Редагування профілю", save: "Зберегти", upload: "Завантажити аву", delete: "Видалити аву",
+        change_id_btn: "Змінити ID", language: "Мова інтерфейсу", theme: "Тема",
+        privacy: "Приватність і сповіщення", hide_id: "Приховувати ID у публічному профілі",
+        hide_avatar: "Приховувати аватарку", hide_stats: "Приховувати очки та рівень",
+        notif_points: "Сповіщення про бали", notif_events: "Сповіщення про події",
+        logout_account: "Вийти з акаунту", nav_rank: "Рейтинг", nav_players: "Гравці",
+        nav_matches: "Матчі", nav_top: "Топ", nav_profile: "Профіль", nav_settings: "Налаштування", nav_console: "Консоль",
+        auth_sub: "Прив'яжіть Google-акаунт для входу або реєстрації", auth_login: "Увійти через Google", auth_signin: "Зареєструватися через Google"
+      },
+      en: {
+        refresh: "Refresh", search: "Search team or player...", team: "Team", country: "Country",
+        player: "Player", leaderboard: "User Leaderboard", level: "Level", points: "Points",
+        edit_profile: "Edit profile", save: "Save", upload: "Upload avatar", delete: "Delete avatar",
+        change_id_btn: "Change ID", language: "Interface language", theme: "Theme",
+        privacy: "Privacy & notifications", hide_id: "Hide ID in public profile",
+        hide_avatar: "Hide avatar", hide_stats: "Hide points & level",
+        notif_points: "Points notifications", notif_events: "Event notifications",
+        logout_account: "Log out of account", nav_rank: "Rankings", nav_players: "Players",
+        nav_matches: "Matches", nav_top: "Top", nav_profile: "Profile", nav_settings: "Settings", nav_console: "Console",
+        auth_sub: "Link your Google account to Sign in or Log in", auth_login: "Log in with Google", auth_signin: "Sign in with Google"
       },
       tr: {
         refresh: "Yenile", search: "Takım veya oyuncu ara...", team: "Takım", country: "Ülke",
-        player: "Oyuncu", compare_btn: "Karşılaştır", leaderboard: "Kullanıcı Sıralaması", level: "Seviye",
-        points: "Puan", copy_link: "Bağlantıyı kopyala", edit_profile: "Profili düzenle",
-        nickname: "Takma ad", bio: "Hakkında", save: "Kaydet", change_id: "Özel ID değiştir (7 günde 1)",
-        change_id_btn: "ID değiştir", avatar: "Avatar (JPG, PNG, WEBP)", upload: "Yükle", delete: "Sil",
-        history: "Değişiklik geçmişi", language: "Arayüz dili", theme: "Tema", privacy: "Gizlilik ve bildirimler",
-        hide_id: "Herkese açık profilde ID gizle", hide_avatar: "Avatarı gizle", hide_stats: "Puan ve seviyeyi gizle",
-        notif_points: "Puan bildirimleri", notif_events: "Etkinlik bildirimleri", security: "Güvenlik", logout: "Oturumu kapat",
-        nav_rank: "Sıralama", nav_players: "Oyuncular", nav_matches: "Maçlar", nav_top: "Liderler",
-        nav_profile: "Profil", nav_settings: "Ayarlar", nav_console: "Konsol"
+        player: "Oyuncu", leaderboard: "Kullanıcı Sıralaması", level: "Seviye", points: "Puan",
+        edit_profile: "Profili düzenle", save: "Kaydet", upload: "Avatar yükle", delete: "Avatar sil",
+        change_id_btn: "ID değiştir", language: "Arayüz dili", theme: "Tema",
+        privacy: "Gizlilik ve bildirimler", hide_id: "Herkese açık profilde ID gizle",
+        hide_avatar: "Avatarı gizle", hide_stats: "Puan ve seviyeyi gizle",
+        notif_points: "Puan bildirimleri", notif_events: "Etkinlik bildirimleri",
+        logout_account: "Hesaptan çık", nav_rank: "Sıralama", nav_players: "Oyuncular",
+        nav_matches: "Maçlar", nav_top: "Liderler", nav_profile: "Profil", nav_settings: "Ayarlar", nav_console: "Konsol",
+        auth_sub: "Giriş veya kayıt için Google hesabınızı bağlayın", auth_login: "Google ile giriş yap", auth_signin: "Google ile kaydol"
       }
     };
 
@@ -442,75 +501,111 @@
     tg?.expand();
 
     let lang = localStorage.getItem("csmo_lang") || "ru";
+    let themeVal = "dark";
+    let roleVal = "user";
+    let authMode = "login";
     let me = null;
     let avatarDataUrl = null;
-    let state = { teams: [], players: [], matches: [], news: [], leaderboard: [] };
-    let sortKey = "world_rank", sortAsc = true;
+    let state = { teams: [], players: [], matches: [], leaderboard: [] };
 
-    const apiBase = () => document.getElementById("api-url").value.replace(/\/+$/, "");
     const headersAuth = () => ({
       "Content-Type": "application/json",
       "X-Tg-Init-Data": tg?.initData || "",
       "ngrok-skip-browser-warning": "true"
     });
+    const setStatus = (m) => { document.getElementById("status-msg").textContent = m || ""; };
 
-    function setStatus(msg) { document.getElementById("status-msg").textContent = msg || ""; }
+    function syncDropdown(name, value, labelText) {
+      const root = document.querySelector(`.dd[data-dd="${name}"]`);
+      if (!root) return;
+      root.querySelector(".dd-label").textContent = labelText;
+      root.querySelectorAll(".dd-item").forEach(btn => btn.classList.toggle("active", btn.dataset.val === value));
+    }
 
     function applyLang(nextLang) {
       lang = I18N[nextLang] ? nextLang : "ru";
       localStorage.setItem("csmo_lang", lang);
       document.documentElement.lang = lang;
-      document.getElementById("quick-lang").value = lang;
-      document.getElementById("set-lang").value = lang;
-      const dict = I18N[lang];
-      document.querySelectorAll("[data-i18n]").forEach(el => {
-        const k = el.dataset.i18n;
-        if (dict[k]) el.textContent = dict[k];
-      });
-      document.querySelectorAll("[data-i18n-ph]").forEach(el => {
-        const k = el.dataset.i18nPh;
-        if (dict[k]) el.placeholder = dict[k];
-      });
+      syncDropdown("set-lang", lang, LANG_LABELS[lang]);
+      syncDropdown("auth-lang", lang, LANG_SHORT[lang]);
+      const d = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => { if (d[el.dataset.i18nPh]) el.placeholder = d[el.dataset.i18nPh]; });
+      document.getElementById("auth-subtitle").textContent = d.auth_sub;
+      document.getElementById("auth-cta").textContent = authMode === "login" ? d.auth_login : d.auth_signin;
     }
 
     function applyTheme(t) {
-      if (t === "auto") {
-        const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      themeVal = t || "dark";
+      syncDropdown("set-theme", themeVal, themeVal[0].toUpperCase() + themeVal.slice(1));
+      if (themeVal === "auto") {
+        document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       } else {
-        document.documentElement.dataset.theme = t || "dark";
+        document.documentElement.dataset.theme = themeVal;
       }
     }
 
+    document.querySelectorAll(".dd").forEach(root => {
+      const btn = root.querySelector(".dd-btn");
+      const menu = root.querySelector(".dd-menu");
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = menu.classList.contains("hidden");
+        document.querySelectorAll(".dd-menu").forEach(m => m.classList.add("hidden"));
+        if (willOpen) menu.classList.remove("hidden");
+      });
+      menu.querySelectorAll(".dd-item").forEach(item => {
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const val = item.dataset.val;
+          const name = root.dataset.dd;
+          menu.classList.add("hidden");
+          if (name === "auth-lang" || name === "set-lang") applyLang(val);
+          if (name === "set-theme") applyTheme(val);
+          if (name === "role-val") { roleVal = val; syncDropdown("role-val", val, val); }
+        });
+      });
+    });
+    document.addEventListener("click", () => document.querySelectorAll(".dd-menu").forEach(m => m.classList.add("hidden")));
+
     function avatarHtml(url, name, cls = "avatar") {
-      const letter = (name || "?").slice(0, 1).toUpperCase();
-      if (url) return `<img class="${cls}" src="${url}" alt="${name || ""}" />`;
-      return `<div class="${cls}">${letter}</div>`;
+      const ch = (name || "?").slice(0, 1).toUpperCase();
+      return url ? `<img class="${cls}" src="${url}" alt="" />` : `<div class="${cls}">${ch}</div>`;
     }
 
     async function api(path, method = "GET", body = null) {
       const opts = { method, headers: headersAuth() };
       if (body !== null) opts.body = JSON.stringify(body);
-      const res = await fetch(`${apiBase()}${path}`, opts);
+      const res = await fetch(`${API_BASE}${path}`, opts);
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
       return data;
     }
 
+    function checkAuthScreen() {
+      const logged = !!localStorage.getItem("csmo_google_email");
+      document.getElementById("auth-screen").classList.toggle("hidden", logged);
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById("auth-tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("auth-tab-signin").classList.toggle("active", mode === "signin");
+      applyLang(lang);
+    }
+
     async function loadOverview() {
       try {
         const [ov, lb] = await Promise.all([
-          fetch(`${apiBase()}/public/overview`, { headers: { "ngrok-skip-browser-warning": "true" } }).then(r => r.json()),
-          fetch(`${apiBase()}/public/leaderboard`, { headers: { "ngrok-skip-browser-warning": "true" } }).then(r => r.json())
+          fetch(`${API_BASE}/public/overview`, { headers: { "ngrok-skip-browser-warning": "true" } }).then(r => r.json()),
+          fetch(`${API_BASE}/public/leaderboard`, { headers: { "ngrok-skip-browser-warning": "true" } }).then(r => r.json())
         ]);
         state.teams = ov.teams || [];
         state.players = ov.players || [];
         state.matches = ov.matches || [];
         state.leaderboard = lb.users || [];
         renderData();
-      } catch (e) {
-        setStatus(`API error: ${e.message}`);
-      }
+      } catch (e) { setStatus(e.message); }
     }
 
     async function loadMe() {
@@ -520,9 +615,7 @@
         applyLang(me.lang || lang);
         applyTheme(me.theme || "dark");
         renderMe();
-      } catch (e) {
-        setStatus(e.message);
-      }
+      } catch (e) { setStatus(e.message); }
     }
 
     function renderMe() {
@@ -530,10 +623,9 @@
       document.getElementById("my-avatar-wrap").innerHTML = avatarHtml(me.avatar_url, me.display_name, "avatar");
       document.getElementById("my-name").textContent = me.display_name || "User";
       document.getElementById("my-role").textContent = me.role;
-      document.getElementById("my-verified").classList.toggle("hidden", !me.is_verified);
-      document.getElementById("my-username").textContent = me.username || "—";
       document.getElementById("my-custom-id").textContent = me.custom_id || "—";
       document.getElementById("my-tg-id").textContent = me.tg_id;
+      document.getElementById("my-google-mail").textContent = localStorage.getItem("csmo_google_email") || "Google: —";
       document.getElementById("my-country").textContent = me.country || "—";
       document.getElementById("my-bio").textContent = me.bio || "";
       document.getElementById("my-points").textContent = me.points ?? 0;
@@ -542,87 +634,43 @@
       document.getElementById("prof-name").value = me.display_name || "";
       document.getElementById("prof-country").value = me.country || "";
       document.getElementById("prof-bio").value = me.bio || "";
-      document.getElementById("set-theme").value = me.theme || "dark";
 
-      const p = me.privacy || {};
-      const n = me.notifications || {};
+      const p = me.privacy || {}, n = me.notifications || {};
       document.getElementById("priv-hide-id").checked = !!p.hide_id;
       document.getElementById("priv-hide-avatar").checked = !!p.hide_avatar;
       document.getElementById("priv-hide-stats").checked = !!p.hide_stats;
       document.getElementById("notif-points").checked = n.points !== false;
       document.getElementById("notif-events").checked = n.events !== false;
 
-      const cdMsg = document.getElementById("id-cooldown-msg");
-      if (me.can_change_id) {
-        cdMsg.textContent = "OK";
-      } else {
-        const dt = new Date(me.next_id_change_at * 1000).toLocaleString();
-        cdMsg.textContent = `Next change: ${dt}`;
-      }
-
-      document.getElementById("last-login-msg").textContent = me.last_login_at
-        ? `Last login: ${new Date(me.last_login_at * 1000).toLocaleString()}` : "";
-
-      const hist = (me.profile_history || []).slice(0, 10)
-        .map(h => `• ${h.field}: ${h.old_value || "—"} → ${h.new_value || "—"}`).join("<br>");
-      document.getElementById("prof-history").innerHTML = hist || "—";
+      document.getElementById("id-cooldown-msg").textContent = me.can_change_id
+        ? "ID change available"
+        : `Next ID change: ${new Date(me.next_id_change_at * 1000).toLocaleString()}`;
 
       const canConsole = (me.perms || []).includes("*") || (me.perms || []).includes("console.access");
       document.getElementById("nav-console").classList.toggle("hidden", !canConsole);
-      const isDevOrOwner = ["owner", "developer"].includes(me.role);
-      document.getElementById("dev-only-box").classList.toggle("hidden", !isDevOrOwner);
+      document.getElementById("dev-only-box").classList.toggle("hidden", !["owner", "developer"].includes(me.role));
     }
 
     function renderData() {
       const q = document.getElementById("search-input").value.trim().toLowerCase();
-      const teams = [...state.teams]
-        .filter(t => !q || (t.name || "").toLowerCase().includes(q) || (t.country || "").toLowerCase().includes(q))
-        .sort((a, b) => (sortAsc ? 1 : -1) * ((a[sortKey] ?? 0) > (b[sortKey] ?? 0) ? 1 : -1));
+      const teams = state.teams.filter(t => !q || (t.name || "").toLowerCase().includes(q) || (t.country || "").toLowerCase().includes(q));
+      document.querySelector("#tbl-rankings tbody").innerHTML = teams.map(t =>
+        `<tr><td>#${t.world_rank}</td><td><strong>${t.name}</strong></td><td>${t.country || "-"}</td><td>${t.wins}</td><td>${t.losses}</td></tr>`
+      ).join("");
 
-      document.querySelector("#tbl-rankings tbody").innerHTML = teams.map(t => `
-        <tr><td>#${t.world_rank}</td><td><strong>${t.name}</strong></td><td>${t.country || "-"}</td><td>${t.wins}</td><td>${t.losses}</td></tr>
-      `).join("");
+      const players = state.players.filter(p => !q || (p.nickname || "").toLowerCase().includes(q));
+      document.querySelector("#tbl-players tbody").innerHTML = players.map(p =>
+        `<tr><td><strong>${p.nickname}</strong></td><td>${p.country || "-"}</td><td>${Number(p.kd).toFixed(2)}</td><td>${Number(p.adr).toFixed(1)}</td><td>${Number(p.kast).toFixed(1)}%</td><td>${Number(p.hs_pct).toFixed(1)}%</td><td class="rating-good">${Number(p.rating_20).toFixed(2)}</td></tr>`
+      ).join("");
 
-      const players = [...state.players]
-        .filter(p => !q || (p.nickname || "").toLowerCase().includes(q))
-        .sort((a, b) => (sortAsc ? 1 : -1) * ((a[sortKey] ?? 0) > (b[sortKey] ?? 0) ? 1 : -1));
+      document.getElementById("tab-matches").innerHTML = state.matches.map(m =>
+        `<div class="card"><div class="muted">${m.format || "BO3"}</div><div>#${m.team_a_id} <strong>${m.score_a}:${m.score_b}</strong> #${m.team_b_id}</div></div>`
+      ).join("") || `<div class="card muted">—</div>`;
 
-      document.querySelector("#tbl-players tbody").innerHTML = players.map(p => `
-        <tr><td><strong>${p.nickname}</strong></td><td>${p.country || "-"}</td><td>${Number(p.kd).toFixed(2)}</td><td>${Number(p.adr).toFixed(1)}</td><td>${Number(p.kast).toFixed(1)}%</td><td>${Number(p.hs_pct).toFixed(1)}%</td><td class="rating-good">${Number(p.rating_20).toFixed(2)}</td></tr>
-      `).join("");
-
-      document.getElementById("tab-matches").innerHTML = state.matches.map(m => `
-        <div class="card"><div class="muted">${m.format || "BO3"}</div><div>#${m.team_a_id} <strong>${m.score_a}:${m.score_b}</strong> #${m.team_b_id}</div></div>
-      `).join("") || `<div class="card muted">—</div>`;
-
-      document.querySelector("#tbl-lb tbody").innerHTML = state.leaderboard.map((u, i) => `
-        <tr style="cursor:pointer" onclick="openPublicProfile('${u.custom_id}')">
-          <td>#${i + 1}</td>
-          <td>${avatarHtml(u.avatar_url, u.display_name, "avatar-sm")}${u.display_name || "User"}</td>
-          <td>${u.custom_id || ""}</td>
-          <td>${u.level || 1}</td>
-          <td><strong>${u.points || 0}</strong></td>
-        </tr>
-      `).join("");
+      document.querySelector("#tbl-lb tbody").innerHTML = state.leaderboard.map((u, i) =>
+        `<tr><td>#${i + 1}</td><td>${avatarHtml(u.avatar_url, u.display_name, "avatar")} ${u.display_name || "User"}</td><td>${u.custom_id || ""}</td><td>${u.level || 1}</td><td><strong>${u.points || 0}</strong></td></tr>`
+      ).join("");
     }
-
-    window.openPublicProfile = async (customId) => {
-      if (!customId) return;
-      try {
-        const p = await fetch(`${apiBase()}/public/profile/${encodeURIComponent(customId)}`, {
-          headers: { "ngrok-skip-browser-warning": "true" }
-        }).then(r => r.json());
-        const box = document.getElementById("pub-profile-box");
-        box.classList.remove("hidden");
-        box.innerHTML = `
-          <div class="profile-top">${avatarHtml(p.avatar_url, p.display_name, "avatar")}
-            <div><strong>${p.display_name}</strong> <span class="badge">${p.role}</span><div class="muted">ID: ${p.custom_id} • ${p.country || "—"}</div></div>
-          </div>
-          <div class="muted">${p.bio || ""}</div>
-          <div>Points: <strong>${p.points ?? "hidden"}</strong> • Level: <strong>${p.level ?? "hidden"}</strong></div>
-        `;
-      } catch (e) { setStatus(e.message); }
-    };
 
     document.querySelectorAll("#bottom-nav button").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -635,85 +683,62 @@
       });
     });
 
-    document.getElementById("quick-lang").addEventListener("change", async (e) => {
-      applyLang(e.target.value);
-      if (tg?.initData) {
-        try { me = await api("/profile/update", "POST", { lang: e.target.value }); renderMe(); } catch (_) {}
-      }
-    });
+    document.getElementById("auth-tab-login").onclick = () => setAuthMode("login");
+    document.getElementById("auth-tab-signin").onclick = () => setAuthMode("signin");
+    document.getElementById("btn-google-auth").onclick = async () => {
+      const email = document.getElementById("auth-email").value.trim() || "google-user@gmail.com";
+      localStorage.setItem("csmo_google_email", email);
+      checkAuthScreen();
+      await loadMe();
+      setStatus("Google linked");
+    };
 
-    document.getElementById("btn-save-profile").addEventListener("click", async () => {
+    document.getElementById("btn-open-edit").onclick = () => document.getElementById("edit-modal").classList.remove("hidden");
+    document.getElementById("btn-close-edit").onclick = () => document.getElementById("edit-modal").classList.add("hidden");
+
+    document.getElementById("avatar-file").onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas"); c.width = 256; c.height = 256;
+          const s = Math.min(img.width, img.height);
+          c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+          avatarDataUrl = c.toDataURL("image/jpeg", 0.85);
+          const prev = document.getElementById("avatar-preview"); prev.src = avatarDataUrl; prev.classList.remove("hidden");
+        };
+        img.src = r.result;
+      };
+      r.readAsDataURL(f);
+    };
+
+    document.getElementById("btn-upload-avatar").onclick = async () => {
+      if (!avatarDataUrl) return;
+      try { await api("/profile/avatar", "POST", { data_url: avatarDataUrl }); await loadMe(); setStatus("Avatar saved"); } catch (e) { setStatus(e.message); }
+    };
+    document.getElementById("btn-del-avatar").onclick = async () => {
+      try { await api("/profile/avatar", "DELETE"); await loadMe(); setStatus("Avatar deleted"); } catch (e) { setStatus(e.message); }
+    };
+    document.getElementById("btn-save-profile").onclick = async () => {
       try {
         me = await api("/profile/update", "POST", {
           display_name: document.getElementById("prof-name").value,
           country: document.getElementById("prof-country").value,
           bio: document.getElementById("prof-bio").value
         });
-        renderMe();
-        setStatus("OK");
+        renderMe(); document.getElementById("edit-modal").classList.add("hidden"); setStatus("Saved");
       } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-change-id").addEventListener("click", async () => {
-      try {
-        me = await api("/profile/change-id", "POST", { new_custom_id: document.getElementById("new-custom-id").value });
-        renderMe();
-        setStatus("ID updated");
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("avatar-file").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = 256; canvas.height = 256;
-          const ctx = canvas.getContext("2d");
-          const s = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
-          avatarDataUrl = canvas.toDataURL("image/jpeg", 0.85);
-          const prev = document.getElementById("avatar-preview");
-          prev.src = avatarDataUrl;
-          prev.classList.remove("hidden");
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    document.getElementById("btn-upload-avatar").addEventListener("click", async () => {
-      if (!avatarDataUrl) return;
-      try {
-        await api("/profile/avatar", "POST", { data_url: avatarDataUrl });
-        await loadMe();
-        setStatus("Avatar saved");
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-del-avatar").addEventListener("click", async () => {
-      try {
-        await api("/profile/avatar", "DELETE");
-        await loadMe();
-        setStatus("Avatar deleted");
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-save-settings").addEventListener("click", async () => {
-      const nextLang = document.getElementById("set-lang").value;
-      const nextTheme = document.getElementById("set-theme").value;
-      applyLang(nextLang);
-      applyTheme(nextTheme);
-      try {
-        me = await api("/profile/update", "POST", { lang: nextLang, theme: nextTheme });
-        renderMe();
-        setStatus("OK");
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-save-privacy").addEventListener("click", async () => {
+    };
+    document.getElementById("btn-change-id").onclick = async () => {
+      try { me = await api("/profile/change-id", "POST", { new_custom_id: document.getElementById("new-custom-id").value }); renderMe(); setStatus("ID updated"); } catch (e) { setStatus(e.message); }
+    };
+    document.getElementById("btn-save-settings").onclick = async () => {
+      applyLang(lang); applyTheme(themeVal);
+      try { me = await api("/profile/update", "POST", { lang, theme: themeVal }); renderMe(); setStatus("Saved"); } catch (e) { setStatus(e.message); }
+    };
+    document.getElementById("btn-save-privacy").onclick = async () => {
       try {
         me = await api("/profile/update", "POST", {
           privacy: {
@@ -726,106 +751,42 @@
             events: document.getElementById("notif-events").checked
           }
         });
-        renderMe();
-        setStatus("OK");
+        renderMe(); setStatus("Saved");
       } catch (e) { setStatus(e.message); }
-    });
+    };
+    document.getElementById("btn-logout-account").onclick = () => {
+      localStorage.removeItem("csmo_google_email");
+      checkAuthScreen();
+    };
 
-    document.getElementById("btn-copy-link").addEventListener("click", () => {
-      if (!me?.custom_id) return;
-      navigator.clipboard?.writeText(`${location.origin}${location.pathname}?profile=${me.custom_id}`);
-      setStatus("Copied");
-    });
+    document.getElementById("btn-add-team").onclick = async () => {
+      try { await api("/admin/teams", "POST", { name: document.getElementById("t-name").value, country: document.getElementById("t-country").value, world_rank: Number(document.getElementById("t-rank").value || 999) }); loadOverview(); } catch (e) { setStatus(e.message); }
+    };
+    document.getElementById("btn-add-player").onclick = async () => {
+      try { await api("/admin/players", "POST", { nickname: document.getElementById("p-nick").value, country: document.getElementById("p-country").value, rating_20: Number(document.getElementById("p-rating").value || 1), kd: Number(document.getElementById("p-kd").value || 1), adr: Number(document.getElementById("p-adr").value || 70) }); loadOverview(); } catch (e) { setStatus(e.message); }
+    };
+    document.getElementById("btn-points").onclick = async () => {
+      try { const r = await api("/dev/points", "POST", { target_tg_id: Number(document.getElementById("pt-tg").value), delta: Number(document.getElementById("pt-delta").value), reason: document.getElementById("pt-reason").value || "manual", confirm: document.getElementById("pt-confirm").checked }); setStatus(`Points: ${r.points}`); } catch (e) { setStatus(e.message); }
+    };
+    document.getElementById("btn-ban").onclick = async () => {
+      try { await api("/dev/ban", "POST", { target_tg_id: Number(document.getElementById("ban-tg").value), reason: document.getElementById("ban-reason").value || "ban", permanent: document.getElementById("ban-perm").checked, confirm: document.getElementById("ban-confirm").checked }); setStatus("Banned"); } catch (e) { setStatus(e.message); }
+    };
+    document.getElementById("btn-set-role").onclick = async () => {
+      try { await api("/dev/set-role", "POST", { target_tg_id: Number(document.getElementById("role-tg").value), role: roleVal }); setStatus("Role updated"); } catch (e) { setStatus(e.message); }
+    };
+    document.getElementById("btn-force-id").onclick = async () => {
+      try { await api("/dev/force-id", "POST", { target_tg_id: Number(document.getElementById("fid-tg").value), new_custom_id: document.getElementById("fid-val").value }); setStatus("Force ID OK"); } catch (e) { setStatus(e.message); }
+    };
+    document.getElementById("btn-backup").onclick = async () => {
+      try { const r = await api("/dev/backup", "POST", {}); setStatus(`Backup: ${r.backup_file}`); } catch (e) { setStatus(e.message); }
+    };
 
-    document.getElementById("btn-logout").addEventListener("click", () => { tg?.close(); });
-
-    document.getElementById("btn-add-team").addEventListener("click", async () => {
-      try {
-        await api("/admin/teams", "POST", {
-          name: document.getElementById("t-name").value,
-          country: document.getElementById("t-country").value,
-          world_rank: Number(document.getElementById("t-rank").value || 999)
-        });
-        loadOverview(); setStatus("Team created");
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-add-player").addEventListener("click", async () => {
-      try {
-        await api("/admin/players", "POST", {
-          nickname: document.getElementById("p-nick").value,
-          country: document.getElementById("p-country").value,
-          rating_20: Number(document.getElementById("p-rating").value || 1),
-          kd: Number(document.getElementById("p-kd").value || 1),
-          adr: Number(document.getElementById("p-adr").value || 70)
-        });
-        loadOverview(); setStatus("Player created");
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-points").addEventListener("click", async () => {
-      try {
-        const r = await api("/dev/points", "POST", {
-          target_tg_id: Number(document.getElementById("pt-tg").value),
-          delta: Number(document.getElementById("pt-delta").value),
-          reason: document.getElementById("pt-reason").value || "manual",
-          confirm: document.getElementById("pt-confirm").checked
-        });
-        setStatus(`Points: ${r.points}`);
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-ban").addEventListener("click", async () => {
-      try {
-        await api("/dev/ban", "POST", {
-          target_tg_id: Number(document.getElementById("ban-tg").value),
-          reason: document.getElementById("ban-reason").value || "ban",
-          permanent: document.getElementById("ban-perm").checked,
-          confirm: document.getElementById("ban-confirm").checked
-        });
-        setStatus("Banned");
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-set-role").addEventListener("click", async () => {
-      try {
-        await api("/dev/set-role", "POST", {
-          target_tg_id: Number(document.getElementById("role-tg").value),
-          role: document.getElementById("role-val").value
-        });
-        setStatus("Role updated");
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-force-id").addEventListener("click", async () => {
-      try {
-        await api("/dev/force-id", "POST", {
-          target_tg_id: Number(document.getElementById("fid-tg").value),
-          new_custom_id: document.getElementById("fid-val").value
-        });
-        setStatus("Force ID OK");
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-backup").addEventListener("click", async () => {
-      try {
-        const r = await api("/dev/backup", "POST", {});
-        setStatus(`Backup: ${r.backup_file}`);
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-audit").addEventListener("click", async () => {
-      try {
-        const r = await api("/dev/audit");
-        document.getElementById("audit-out").textContent = JSON.stringify(r.logs.slice(0, 15), null, 2);
-      } catch (e) { setStatus(e.message); }
-    });
-
-    document.getElementById("btn-reload").addEventListener("click", async () => { await loadOverview(); await loadMe(); });
-    document.getElementById("search-input").addEventListener("input", renderData);
+    document.getElementById("btn-reload").onclick = async () => { await loadOverview(); await loadMe(); };
+    document.getElementById("search-input").oninput = renderData;
 
     applyLang(lang);
     applyTheme("dark");
+    checkAuthScreen();
     loadOverview();
     loadMe();
   </script>
