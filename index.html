@@ -7,28 +7,18 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root, [data-theme="dark"] {
-      --bg: #11151b;
-      --panel: #19202a;
-      --panel-2: #222b38;
-      --border: #2e3a4c;
-      --text: #e8eef6;
-      --muted: #93a2b8;
+      --bg: #0f141c;
+      --nav: #1b2838;
+      --nav-active: #273a50;
+      --panel: #16202c;
+      --panel-2: #1e2b3b;
+      --border: #2c3e52;
+      --text: #dce6f2;
+      --muted: #8fa3b8;
       --accent: #2d6cdf;
-      --good: #28a745;
-      --warn: #e0a800;
-      --bad: #dc3545;
-    }
-    [data-theme="light"] {
-      --bg: #f3f6fa;
-      --panel: #ffffff;
-      --panel-2: #eef2f7;
-      --border: #d5dde8;
-      --text: #141a22;
-      --muted: #5a677a;
-      --accent: #1d5fd6;
-      --good: #1f8a3b;
-      --warn: #b88600;
-      --bad: #c82333;
+      --good: #34c759;
+      --bad: #ff453a;
+      --flat: #8fa3b8;
     }
     * {
       box-sizing: border-box;
@@ -37,7 +27,7 @@
       -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
     }
-    input, textarea {
+    input, select, textarea {
       -webkit-user-select: text;
       user-select: text;
       -webkit-touch-callout: default;
@@ -47,780 +37,610 @@
       font-family: Inter, system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: calc(78px + env(safe-area-inset-bottom));
-      transition: background 0.25s ease, color 0.25s ease;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
     }
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(8px); }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    .hltv-top {
+      position: sticky; top: 0; z-index: 30;
+      display: grid; grid-template-columns: 52px repeat(4, 1fr) 44px;
+      background: var(--nav); border-bottom: 1px solid var(--border);
     }
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: var(--panel); border-bottom: 1px solid var(--border);
-      padding: 10px 14px; display: flex; gap: 8px; align-items: center; justify-content: space-between;
+    .hltv-top button {
+      background: transparent; border: 0; border-right: 1px solid rgba(255,255,255,0.06);
+      color: var(--text); padding: 12px 4px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.4px; }
-    .brand span { color: var(--accent); }
-    main { max-width: 1120px; margin: 12px auto; padding: 0 12px; }
-    .bar {
-      display: flex; gap: 8px; align-items: center; margin-bottom: 12px;
-      background: var(--panel); padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
-    }
-    .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, textarea, button.action {
-      width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 11px; border-radius: 9px; font-size: 13px;
-      transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease;
-    }
-    textarea { resize: none; }
-    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
-    button.action { background: var(--accent); border-color: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
-    button.action:active, button.ghost:active { transform: scale(0.98); }
-    button.ghost {
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      cursor: pointer; padding: 8px 12px; border-radius: 9px; font-size: 12px; font-weight: 600;
-    }
-    button.danger-btn {
-      background: var(--bad); border: 1px solid #b52b38; color: #fff;
-      cursor: pointer; padding: 9px 12px; border-radius: 9px; font-size: 13px; font-weight: 700;
-    }
-    button.danger-full {
-      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #b52b38;
-      background: var(--bad); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
-    }
+    .hltv-top button.active { background: var(--nav-active); color: #fff; box-shadow: inset 0 -2px 0 var(--accent); }
+    .hltv-logo { display: flex; align-items: center; justify-content: center; background: #225488 !important; font-weight: 900; }
 
-    /* Современный выбор файла */
-    .file-hidden { display: none; }
-    .file-picker {
-      display: flex; align-items: center; gap: 10px; width: 100%;
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 10px; cursor: pointer;
-    }
-    .file-picker-btn {
-      background: var(--accent); color: #fff; padding: 6px 10px; border-radius: 7px;
-      font-size: 12px; font-weight: 700; white-space: nowrap;
-    }
-    .file-picker-name {
-      font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-
-    /* Кастомный выпадающий список */
-    .dd { position: relative; }
-    .dd-btn {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 11px; border-radius: 8px; font-size: 13px; cursor: pointer; min-width: 148px;
-    }
-    .dd-menu {
-      position: absolute; top: calc(100% + 5px); right: 0; min-width: 165px; z-index: 95;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-      padding: 4px; display: flex; flex-direction: column; gap: 2px;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.45); animation: fadeSlideUp 0.15s ease;
-    }
-    .dd-item {
-      width: 100%; text-align: left; background: transparent; border: 0;
-      color: var(--text); padding: 8px 10px; border-radius: 7px; font-size: 13px; cursor: pointer;
-    }
-    .dd-item:hover, .dd-item.active { background: var(--panel-2); color: var(--accent); font-weight: 600; }
-
-    /* Идеально квадратные чекбоксы с центрированной точкой */
-    .check-row {
-      display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px;
-    }
-    .check-row input[type="checkbox"] {
-      appearance: none; -webkit-appearance: none;
-      width: 18px; height: 18px; flex: 0 0 18px; padding: 0; margin: 0;
-      border-radius: 5px; background: var(--bg); border: 1.5px solid var(--border);
-      position: relative; cursor: pointer; transition: background 0.18s ease, border-color 0.18s ease;
-    }
-    .check-row input[type="checkbox"]:checked {
-      border-color: var(--accent); background: #141c29;
-    }
-    .check-row input[type="checkbox"]:checked::after {
-      content: ""; position: absolute; left: 50%; top: 50%;
-      width: 8px; height: 8px; border-radius: 2px; background: var(--accent);
-      transform: translate(-50%, -50%);
-    }
-
-    section:not(.hidden) { animation: fadeSlideUp 0.22s ease; }
-    .table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { color: var(--muted); background: var(--panel-2); }
-    .rating-good { color: var(--good); font-weight: 700; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; display: flex; flex-direction: column; gap: 9px;
-    }
-    .setting-line {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 4px 0; font-size: 13px; font-weight: 600;
-    }
-    .profile-hero { display: flex; gap: 12px; align-items: center; }
-    .avatar-box { position: relative; width: 68px; height: 68px; flex-shrink: 0; }
-    .avatar {
-      width: 68px; height: 68px; border-radius: 50%; object-fit: cover;
-      background: var(--panel-2); border: 2px solid var(--accent);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px;
-    }
-    .avatar-sm { width: 34px; height: 34px; font-size: 13px; display: inline-flex; vertical-align: middle; margin-right: 8px; }
-    .edit-pencil {
-      position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%);
-      width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); cursor: pointer;
-      display: flex; align-items: center; justify-content: center; font-size: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
-    }
-    .name-line { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
-    .badge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 11px; background: var(--panel-2); border: 1px solid var(--border); }
-    .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .muted { color: var(--muted); font-size: 12px; }
+    main { max-width: 1080px; margin: 10px auto; padding: 0 10px; }
+    section:not(.hidden) { animation: fadeSlide 0.2s ease; }
     .hidden { display: none !important; }
+    .page-title { font-size: 22px; font-weight: 800; margin: 8px 0 10px; color: #eef4fb; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .space { justify-content: space-between; }
 
-    /* Всплывающее уведомление (toast) */
-    .toast {
-      position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 120;
-      transform: translateX(-50%); background: var(--panel-2); color: var(--text);
-      border: 1px solid var(--accent); border-radius: 10px; padding: 9px 14px;
-      font-size: 13px; font-weight: 600; box-shadow: 0 10px 26px rgba(0,0,0,0.45);
-      animation: fadeSlideUp 0.18s ease;
+    .filters {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px;
     }
+    input, select, textarea, button.btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 9px; font-size: 12px;
+    }
+    button.btn { cursor: pointer; font-weight: 600; }
+    button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 70; background: rgba(6, 9, 14, 0.72);
-      backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 14px;
-      animation: fadeIn 0.18s ease;
+    /* PLAYERS — 2 колонки на мобилке */
+    .players-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    @media (min-width: 760px) { .players-grid { grid-template-columns: repeat(4, 1fr); } }
+    .player-card {
+      display: flex; justify-content: space-between; align-items: stretch;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+      overflow: hidden; min-height: 74px; cursor: pointer;
     }
-    .modal-card {
-      width: 100%; max-width: 440px; max-height: 88vh; overflow-y: auto;
-      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 15px;
-      display: flex; flex-direction: column; gap: 10px; animation: fadeSlideUp 0.2s ease;
+    .player-info { padding: 7px 8px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+    .player-nick { font-size: 14px; font-weight: 800; color: #f2f6fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-real { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-country { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #c7d4e2; }
+    .player-photo { width: 64px; height: 74px; object-fit: cover; object-position: top; flex-shrink: 0; background: #101822; }
+
+    /* RESULTS — группировка по датам */
+    .date-head { font-size: 17px; font-weight: 800; color: #d6e2ee; margin: 14px 0 6px; }
+    .result-row {
+      display: grid; grid-template-columns: 1fr 22px 46px 22px 1fr 28px 44px;
+      align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 5px; padding: 8px 10px; margin-bottom: 5px; cursor: pointer; font-size: 13px;
     }
-    .auth-overlay {
-      position: fixed; inset: 0; z-index: 85; background: var(--bg);
-      display: flex; align-items: center; justify-content: center; padding: 18px;
+    .team-left { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+    .team-right { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; }
+    .team-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+    .logo-sm { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+    .score-box { text-align: center; font-weight: 800; letter-spacing: 1px; }
+    .win { color: var(--good); }
+    .loss { color: var(--bad); }
+    .fmt { text-align: right; color: var(--muted); font-size: 11px; text-transform: lowercase; }
+
+    /* TOP CLANS — строки + раскрывающийся аккордеон */
+    .clan-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; overflow: hidden; }
+    .clan-row {
+      display: grid; grid-template-columns: 42px 26px 1fr 44px;
+      align-items: center; gap: 8px; padding: 9px 10px; cursor: pointer;
     }
-    .auth-card {
-      width: 100%; max-width: 390px; background: var(--panel); border: 1px solid var(--border);
-      border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px;
+    .clan-rank { font-size: 16px; font-weight: 800; color: #eef4fb; }
+    .clan-title-line { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .clan-name { font-weight: 800; font-size: 14px; color: #eef4fb; }
+    .clan-pts { font-size: 12px; color: var(--muted); }
+    .clan-roster { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .delta-up { color: var(--good); font-weight: 700; text-align: right; font-size: 13px; }
+    .delta-down { color: var(--bad); font-weight: 700; text-align: right; font-size: 13px; }
+    .delta-flat { color: var(--flat); font-weight: 700; text-align: right; font-size: 13px; }
+
+    .clan-expand { border-top: 1px solid var(--border); background: #121a24; padding: 10px; animation: fadeSlide 0.2s ease; }
+    .roster-strip { display: grid; grid-template-columns: repeat(5, minmax(64px, 1fr)); gap: 6px; overflow-x: auto; margin-bottom: 10px; }
+    .roster-tile { background: var(--panel); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; text-align: center; }
+    .roster-tile img { width: 100%; height: 68px; object-fit: cover; object-position: top; display: block; }
+    .roster-tile .r-nick { font-size: 11px; font-weight: 700; padding: 4px 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .roster-tile .r-meta { font-size: 10px; color: var(--muted); padding-bottom: 4px; }
+    .clan-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60; background: rgba(5, 8, 12, 0.78);
+      display: flex; align-items: center; justify-content: center; padding: 12px;
     }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; border-radius: 10px; }
-    .auth-tabs button { padding: 8px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; }
-    .auth-tabs button.active { background: var(--panel-2); color: var(--text); }
-    .google-btn {
-      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel-2); color: var(--text); font-weight: 700; cursor: pointer;
+    .modal-box {
+      width: 100%; max-width: 520px; max-height: 86vh; overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
     }
 
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: var(--panel); border-top: 1px solid var(--border);
-      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
-      display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+      background: var(--nav); border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
     }
     .bottom-nav button {
-      background: transparent; border: 0; color: var(--muted); padding: 6px 2px; border-radius: 8px;
-      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px;
+      background: transparent; border: 0; color: var(--muted); padding: 5px 2px; border-radius: 6px;
+      cursor: pointer; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
-    .bottom-nav button.active { background: var(--panel-2); color: var(--text); outline: 1px solid var(--border); }
+    .bottom-nav button.active { background: var(--nav-active); color: #fff; }
+    .toast {
+      position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%); z-index: 90;
+      background: var(--nav-active); color: #fff; border: 1px solid var(--accent);
+      padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
   </style>
 </head>
 <body>
-  <div class="auth-overlay hidden" id="auth-screen">
-    <div class="auth-card">
-      <div class="row">
-        <div class="brand">CSMO <span>HLTV</span></div>
-        <div class="dd" data-dd="auth-lang">
-          <button type="button" class="dd-btn" style="min-width:100px"><span class="dd-label">🇷🇺 RU</span><span>▾</span></button>
-          <div class="dd-menu hidden">
-            <button type="button" class="dd-item" data-val="ru">🇷🇺 RU</button>
-            <button type="button" class="dd-item" data-val="uk">🇺🇦 UK</button>
-            <button type="button" class="dd-item" data-val="en">🇬🇧 EN</button>
-            <button type="button" class="dd-item" data-val="tr">🇹🇷 TR</button>
-          </div>
-        </div>
-      </div>
-      <div class="muted" id="auth-subtitle">Привяжите Google-аккаунт для входа или регистрации</div>
-      <div class="auth-tabs">
-        <button id="auth-tab-login" class="active">Log in</button>
-        <button id="auth-tab-signin">Sign in</button>
-      </div>
-      <input id="auth-email" type="email" placeholder="example@gmail.com" />
-      <button class="google-btn" id="btn-google-auth">G <span id="auth-cta">Войти через Google</span></button>
-      <div class="muted">Позже добавим вход по телефону и WhatsApp</div>
-    </div>
-  </div>
-
-  <header>
-    <div class="brand">CSMO <span>HLTV</span></div>
-    <button class="ghost" id="btn-reload" data-i18n="refresh">Обновить</button>
+  <header class="hltv-top">
+    <button class="hltv-logo" data-tab="top-clans">CS</button>
+    <button data-tab="players" class="active">Players</button>
+    <button data-tab="results">Results</button>
+    <button data-tab="top-clans">Top Clans</button>
+    <button data-tab="dev-clans">Dev</button>
+    <button data-tab="profile">•••</button>
   </header>
 
   <main>
-    <div class="bar" id="search-bar">
-      <input id="search-input" data-i18n-ph="search" placeholder="Поиск команды или игрока..." />
-    </div>
-
-    <section id="tab-rankings" class="table-wrap">
-      <table id="tbl-rankings">
-        <thead>
-          <tr><th>#</th><th data-i18n="team">Команда</th><th data-i18n="country">Страна</th><th>W</th><th>L</th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </section>
-
-    <section id="tab-players" class="table-wrap hidden">
-      <table id="tbl-players">
-        <thead>
-          <tr><th data-i18n="player">Игрок</th><th data-i18n="country">Страна</th><th>K/D</th><th>ADR</th><th>KAST%</th><th>HS%</th><th>Rating 2.0</th></tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </section>
-
-    <section id="tab-matches" class="grid hidden"></section>
-
-    <section id="tab-leaderboard" class="card hidden">
-      <h3 style="margin:0" data-i18n="leaderboard">Рейтинг пользователей</h3>
-      <div class="table-wrap">
-        <table id="tbl-lb">
-          <thead>
-            <tr><th>#</th><th data-i18n="player">Пользователь</th><th>ID</th><th data-i18n="level">Уровень</th><th data-i18n="points">Очки</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
+    <!-- 1. PLAYERS -->
+    <section id="tab-players">
+      <div class="page-title">Counter-Strike Players</div>
+      <div class="filters">
+        <input id="p-search" placeholder="Поиск игрока..." style="flex:1;min-width:140px" />
+        <select id="p-country"><option value="">Все страны</option></select>
+        <select id="p-sort">
+          <option value="rating">По рейтингу</option>
+          <option value="alpha">По алфавиту (A–Z)</option>
+        </select>
+      </div>
+      <div class="players-grid" id="players-grid"></div>
+      <div class="row space" style="margin-top:10px">
+        <button class="btn" id="p-prev">← Назад</button>
+        <span class="muted" id="p-page-info">1 / 1</span>
+        <button class="btn" id="p-next">Далее →</button>
       </div>
     </section>
 
-    <section id="tab-profile" class="grid hidden">
-      <div class="card">
-        <div class="profile-hero">
-          <div class="avatar-box">
-            <div id="my-avatar-wrap"></div>
-            <button class="edit-pencil" id="btn-open-edit" title="Edit">✎</button>
+    <!-- 2. RESULTS -->
+    <section id="tab-results" class="hidden">
+      <div class="page-title">Results</div>
+      <div class="filters">
+        <input id="r-search" placeholder="Команда / турнир..." style="flex:1;min-width:140px" />
+        <input id="r-date" type="date" />
+        <select id="r-fmt">
+          <option value="">Все форматы</option>
+          <option value="bo1">BO1</option>
+          <option value="bo3">BO3</option>
+          <option value="bo5">BO5</option>
+        </select>
+      </div>
+      <div id="results-groups"></div>
+    </section>
+
+    <!-- 3. TOP CLANS -->
+    <section id="tab-top-clans" class="hidden">
+      <div class="row space" style="margin-top:6px">
+        <div>
+          <div class="page-title" style="margin:0">Top Clans Ranking</div>
+          <div class="muted" id="clan-updated">Updated: December 26, 2026</div>
+        </div>
+        <select id="clan-period">
+          <option value="week">Текущая неделя</option>
+          <option value="prev_week">Прошлая неделя</option>
+          <option value="month">Месяц</option>
+          <option value="prev_month">Прошлый месяц</option>
+          <option value="year">Год</option>
+          <option value="all">За всё время</option>
+        </select>
+      </div>
+      <div class="filters" style="margin-top:8px">
+        <input id="c-search" placeholder="Клан, TAG или игрок..." style="flex:1;min-width:140px" />
+        <select id="c-region">
+          <option value="">Все регионы</option>
+          <option value="EU">EU</option>
+          <option value="CIS">CIS</option>
+          <option value="NA">NA</option>
+          <option value="ASIA">ASIA</option>
+        </select>
+        <select id="c-sort">
+          <option value="points">По очкам</option>
+          <option value="wins">По победам</option>
+          <option value="activity">По активности</option>
+        </select>
+      </div>
+      <div id="clans-list"></div>
+    </section>
+
+    <!-- 4. DEVELOPER PANEL — CLAN RANKINGS -->
+    <section id="tab-dev-clans" class="hidden">
+      <div class="page-title">Developer Panel — Clan Rankings</div>
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin:0 0 8px">Добавить / обновить клан</h3>
+          <div class="row">
+            <input id="dc-name" placeholder="Название клана" style="flex:1" />
+            <input id="dc-tag" placeholder="TAG" style="width:84px" />
           </div>
-          <div>
-            <div class="name-line">
-              <strong id="my-name">—</strong>
-              <span id="my-role" class="badge">user</span>
-            </div>
-            <div class="muted">Game ID: <strong id="my-game-id">00000001</strong></div>
-            <div class="muted">Bot ID: <strong id="my-bot-id">—</strong> • TG: <span id="my-tg-id">—</span></div>
-            <div class="muted" id="my-country">—</div>
+          <div class="row" style="margin-top:6px">
+            <input id="dc-region" placeholder="Регион (EU/CIS)" style="flex:1" />
+            <input id="dc-country" placeholder="Страна" style="flex:1" />
+            <input id="dc-points" type="number" placeholder="Очки" style="width:90px" />
+          </div>
+          <input id="dc-logo" placeholder="URL логотипа" style="margin-top:6px;width:100%" />
+          <div class="row" style="margin-top:8px">
+            <button class="btn primary" id="dc-save">Сохранить клан</button>
+            <button class="btn" id="dc-recalc">Пересчитать позиции</button>
           </div>
         </div>
-        <p id="my-bio" class="muted" style="margin:0"></p>
-        <div class="row">
-          <span class="badge"><span data-i18n="points">Очки</span>: <strong id="my-points">0</strong></span>
-          <span class="badge"><span data-i18n="level">Уровень</span>: <strong id="my-level">1</strong></span>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-settings" class="grid hidden">
-      <div class="card">
-        <div class="setting-line">
-          <span data-i18n="language">Язык интерфейса</span>
-          <div class="dd" data-dd="set-lang">
-            <button type="button" class="dd-btn"><span class="dd-label">🇷🇺 Русский</span><span>▾</span></button>
-            <div class="dd-menu hidden">
-              <button type="button" class="dd-item" data-val="ru">🇷🇺 Русский</button>
-              <button type="button" class="dd-item" data-val="uk">🇺🇦 Українська</button>
-              <button type="button" class="dd-item" data-val="en">🇬🇧 English</button>
-              <button type="button" class="dd-item" data-val="tr">🇹🇷 Türkçe</button>
-            </div>
+        <div class="card">
+          <h3 style="margin:0 0 8px">Управление очками и сезоном</h3>
+          <div class="row">
+            <input id="dc-clan-id" type="number" placeholder="Clan ID" style="width:95px" />
+            <input id="dc-delta" type="number" placeholder="Delta (+/-)" style="flex:1" />
+            <button class="btn primary" id="dc-apply-pts">Применить</button>
           </div>
-        </div>
-
-        <div class="setting-line">
-          <span data-i18n="theme">Тема</span>
-          <div class="dd" data-dd="set-theme">
-            <button type="button" class="dd-btn"><span class="dd-label">Dark</span><span>▾</span></button>
-            <div class="dd-menu hidden">
-              <button type="button" class="dd-item" data-val="dark">Dark</button>
-              <button type="button" class="dd-item" data-val="light">Light</button>
-              <button type="button" class="dd-item" data-val="auto">Auto</button>
-            </div>
+          <div class="row" style="margin-top:8px">
+            <input id="dc-season" placeholder="Новый сезон (e.g. Season 2)" style="flex:1" />
+            <button class="btn" id="dc-new-season">Создать сезон</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn" id="dc-freeze">Заморозить/разморозить</button>
+            <button class="btn danger" id="dc-reset">Сбросить рейтинг</button>
           </div>
         </div>
       </div>
-
       <div class="card">
-        <h3 style="margin:0" data-i18n="privacy">Приватность и уведомления</h3>
-        <label class="check-row"><input type="checkbox" id="priv-hide-id" /> <span data-i18n="hide_id">Скрывать ID в публичном профиле</span></label>
-        <label class="check-row"><input type="checkbox" id="priv-hide-avatar" /> <span data-i18n="hide_avatar">Скрывать аватарку</span></label>
-        <label class="check-row"><input type="checkbox" id="priv-hide-stats" /> <span data-i18n="hide_stats">Скрывать очки и уровень</span></label>
-        <label class="check-row"><input type="checkbox" id="notif-points" /> <span data-i18n="notif_points">Уведомления об очках</span></label>
-        <label class="check-row"><input type="checkbox" id="notif-events" /> <span data-i18n="notif_events">Уведомления о событиях</span></label>
-      </div>
-
-      <div class="card" style="grid-column: 1 / -1;">
-        <button class="danger-full" id="btn-logout-account" data-i18n="logout_account">Выйти из аккаунта</button>
+        <h3 style="margin:0 0 6px">Audit Log</h3>
+        <div id="audit-log" class="muted">Загрузка...</div>
       </div>
     </section>
 
-    <section id="tab-console" class="grid hidden">
+    <section id="tab-profile" class="hidden">
       <div class="card">
-        <h3 style="margin:0">Команды / Игроки</h3>
-        <input id="t-name" placeholder="Team name" />
-        <input id="t-country" placeholder="Country" />
-        <input id="t-rank" type="number" value="10" />
-        <button class="action" id="btn-add-team">+ Team</button>
-        <input id="p-nick" placeholder="Player nick" />
-        <input id="p-country" placeholder="Country" />
-        <input id="p-rating" type="number" step="0.01" value="1.15" />
-        <input id="p-kd" type="number" step="0.01" value="1.20" />
-        <input id="p-adr" type="number" step="0.1" value="82.0" />
-        <button class="action" id="btn-add-player">+ Player</button>
-      </div>
-      <div class="card">
-        <h3 style="margin:0">Очки / Бан</h3>
-        <input id="pt-tg" type="number" placeholder="TG ID" />
-        <input id="pt-delta" type="number" placeholder="Delta" />
-        <input id="pt-reason" placeholder="Reason" />
-        <label class="check-row"><input type="checkbox" id="pt-confirm" /> Confirm &gt;=1000</label>
-        <button class="action" id="btn-points">Points</button>
-        <input id="ban-tg" type="number" placeholder="TG ID" />
-        <input id="ban-reason" placeholder="Ban reason" />
-        <label class="check-row"><input type="checkbox" id="ban-perm" /> Permanent</label>
-        <label class="check-row"><input type="checkbox" id="ban-confirm" /> Confirm perm</label>
-        <button class="danger-full" id="btn-ban">Ban</button>
+        <strong>CSMO Esports Mini App</strong>
+        <div class="muted" style="margin-top:4px">Данные подключены к API бэкенда; при отсутствии эндпоинтов используется безопасный фолбэк.</div>
       </div>
     </section>
   </main>
 
-  <!-- Модалка редактирования профиля -->
-  <div class="modal-backdrop hidden" id="edit-modal">
-    <div class="modal-card">
-      <div class="row">
-        <strong data-i18n="edit_profile">Редактирование профиля</strong>
-        <button class="ghost" id="btn-close-edit">✕</button>
+  <div class="modal-bg hidden" id="detail-modal">
+    <div class="modal-box">
+      <div class="row space" style="margin-bottom:8px">
+        <strong id="modal-title">Details</strong>
+        <button class="btn" id="modal-close">✕</button>
       </div>
-      <input type="file" id="avatar-file" class="file-hidden" accept="image/jpeg,image/png,image/webp" />
-      <label for="avatar-file" class="file-picker">
-        <span class="file-picker-btn" data-i18n="choose_file">Выбрать файл</span>
-        <span class="file-picker-name" id="avatar-file-name">—</span>
-      </label>
-      <div class="row" style="justify-content:flex-start">
-        <img id="avatar-preview" class="avatar hidden" alt="preview" />
-        <button class="action" id="btn-upload-avatar" data-i18n="upload">Сохранить аву</button>
-        <button class="danger-btn" id="btn-del-avatar" data-i18n="delete">Удалить аву</button>
-      </div>
-      <div>
-        <span class="field-label" data-i18n="nickname">Никнейм</span>
-        <input id="prof-name" placeholder="Никнейм" />
-      </div>
-      <div>
-        <span class="field-label" data-i18n="country">Страна</span>
-        <input id="prof-country" placeholder="Страна" />
-      </div>
-      <div>
-        <span class="field-label" data-i18n="bio">Описание</span>
-        <textarea id="prof-bio" rows="2" placeholder="О себе"></textarea>
-      </div>
-      <button class="action" id="btn-save-profile" data-i18n="save">Сохранить</button>
-    </div>
-  </div>
-
-  <!-- Модалка подтверждения выхода -->
-  <div class="modal-backdrop hidden" id="logout-modal">
-    <div class="modal-card">
-      <strong data-i18n="logout_title">Выйти из аккаунта?</strong>
-      <div class="muted" data-i18n="logout_desc">Если вы выйдете из аккаунта, при следующем входе потребуется заново авторизоваться через Google.</div>
-      <div class="row">
-        <button class="ghost" style="flex:1" id="btn-cancel-logout" data-i18n="cancel">Отмена</button>
-        <button class="danger-btn" style="flex:1" id="btn-confirm-logout" data-i18n="confirm_logout">Да, выйти</button>
-      </div>
+      <div id="modal-body"></div>
     </div>
   </div>
 
   <div class="toast hidden" id="toast"></div>
 
   <nav class="bottom-nav" id="bottom-nav">
-    <button data-tab="rankings" class="active">🏆<span data-i18n="nav_rank">Рейтинг</span></button>
-    <button data-tab="players">🎯<span data-i18n="nav_players">Игроки</span></button>
-    <button data-tab="matches">⚔️<span data-i18n="nav_matches">Матчи</span></button>
-    <button data-tab="leaderboard">👑<span data-i18n="nav_top">Топ</span></button>
-    <button data-tab="profile">👤<span data-i18n="nav_profile">Профиль</span></button>
-    <button data-tab="settings">⚙️<span data-i18n="nav_settings">Настройки</span></button>
-    <button data-tab="console" id="nav-console" class="hidden">🛠<span data-i18n="nav_console">Консоль</span></button>
+    <button data-tab="players" class="active">👥<span>Players</span></button>
+    <button data-tab="results">🏁<span>Results</span></button>
+    <button data-tab="top-clans">👑<span>Top Clans</span></button>
+    <button data-tab="dev-clans">🛠<span>Dev</span></button>
+    <button data-tab="profile">⚙️<span>More</span></button>
   </nav>
 
   <script>
     const API_BASE = "https://champion-darkroom-ducky.ngrok-free.dev";
-    const LANG_LABELS = { ru: "🇷🇺 Русский", uk: "🇺🇦 Українська", en: "🇬🇧 English", tr: "🇹🇷 Türkçe" };
-    const LANG_SHORT = { ru: "🇷🇺 RU", uk: "🇺🇦 UK", en: "🇬🇧 EN", tr: "🇹🇷 TR" };
-    const I18N = {
-      ru: {
-        refresh: "Обновить", search: "Поиск команды или игрока...", team: "Команда", country: "Страна",
-        player: "Игрок", leaderboard: "Рейтинг пользователей", level: "Уровень", points: "Очки",
-        edit_profile: "Редактирование профиля", choose_file: "Выбрать файл", save: "Сохранить",
-        upload: "Сохранить аву", delete: "Удалить аву", nickname: "Никнейм", bio: "Описание",
-        language: "Язык интерфейса", theme: "Тема", privacy: "Приватность и уведомления",
-        hide_id: "Скрывать ID в публичном профиле", hide_avatar: "Скрывать аватарку", hide_stats: "Скрывать очки и уровень",
-        notif_points: "Уведомления об очках", notif_events: "Уведомления о событиях",
-        logout_account: "Выйти из аккаунта", logout_title: "Выйти из аккаунта?",
-        logout_desc: "Если вы выйдете из аккаунта, при следующем входе потребуется заново авторизоваться через Google.",
-        cancel: "Отмена", confirm_logout: "Да, выйти",
-        nav_rank: "Рейтинг", nav_players: "Игроки", nav_matches: "Матчи", nav_top: "Топ",
-        nav_profile: "Профиль", nav_settings: "Настройки", nav_console: "Консоль",
-        auth_sub: "Привяжите Google-аккаунт для входа или регистрации", auth_login: "Войти через Google", auth_signin: "Зарегистрироваться через Google",
-        saved_toast: "Сохранено автоматически"
-      },
-      uk: {
-        refresh: "Оновити", search: "Пошук команди або гравця...", team: "Команда", country: "Країна",
-        player: "Гравець", leaderboard: "Рейтинг користувачів", level: "Рівень", points: "Очки",
-        edit_profile: "Редагування профілю", choose_file: "Обрати файл", save: "Зберегти",
-        upload: "Зберегти аву", delete: "Видалити аву", nickname: "Нікнейм", bio: "Опис",
-        language: "Мова інтерфейсу", theme: "Тема", privacy: "Приватність і сповіщення",
-        hide_id: "Приховувати ID у публічному профілі", hide_avatar: "Приховувати аватарку", hide_stats: "Приховувати очки та рівень",
-        notif_points: "Сповіщення про бали", notif_events: "Сповіщення про події",
-        logout_account: "Вийти з акаунту", logout_title: "Вийти з акаунту?",
-        logout_desc: "Якщо ви вийдете з акаунту, під час наступного входу потрібно буде знову увійти через Google.",
-        cancel: "Скасувати", confirm_logout: "Так, вийти",
-        nav_rank: "Рейтинг", nav_players: "Гравці", nav_matches: "Матчі", nav_top: "Топ",
-        nav_profile: "Профіль", nav_settings: "Налаштування", nav_console: "Консоль",
-        auth_sub: "Прив'яжіть Google-акаунт для входу або реєстрації", auth_login: "Увійти через Google", auth_signin: "Зареєструватися через Google",
-        saved_toast: "Збережено автоматично"
-      },
-      en: {
-        refresh: "Refresh", search: "Search team or player...", team: "Team", country: "Country",
-        player: "Player", leaderboard: "User Leaderboard", level: "Level", points: "Points",
-        edit_profile: "Edit profile", choose_file: "Choose file", save: "Save",
-        upload: "Save avatar", delete: "Delete avatar", nickname: "Nickname", bio: "Bio",
-        language: "Interface language", theme: "Theme", privacy: "Privacy & notifications",
-        hide_id: "Hide ID in public profile", hide_avatar: "Hide avatar", hide_stats: "Hide points & level",
-        notif_points: "Points notifications", notif_events: "Event notifications",
-        logout_account: "Log out of account", logout_title: "Log out of account?",
-        logout_desc: "If you log out, you will need to sign in with Google again next time.",
-        cancel: "Cancel", confirm_logout: "Yes, log out",
-        nav_rank: "Rankings", nav_players: "Players", nav_matches: "Matches", nav_top: "Top",
-        nav_profile: "Profile", nav_settings: "Settings", nav_console: "Console",
-        auth_sub: "Link your Google account to Sign in or Log in", auth_login: "Log in with Google", auth_signin: "Sign in with Google",
-        saved_toast: "Saved automatically"
-      },
-      tr: {
-        refresh: "Yenile", search: "Takım veya oyuncu ara...", team: "Takım", country: "Ülke",
-        player: "Oyuncu", leaderboard: "Kullanıcı Sıralaması", level: "Seviye", points: "Puan",
-        edit_profile: "Profili düzenle", choose_file: "Dosya seç", save: "Kaydet",
-        upload: "Avatarı kaydet", delete: "Avatarı sil", nickname: "Takma ad", bio: "Hakkında",
-        language: "Arayüz dili", theme: "Tema", privacy: "Gizlilik ve bildirimler",
-        hide_id: "Herkese açık profilde ID gizle", hide_avatar: "Avatarı gizle", hide_stats: "Puan ve seviyeyi gizle",
-        notif_points: "Puan bildirimleri", notif_events: "Etkinlik bildirimleri",
-        logout_account: "Hesaptan çık", logout_title: "Hesaptan çıkılsın mı?",
-        logout_desc: "Çıkış yaparsanız bir sonraki girişte Google ile tekrar oturum açmanız gerekir.",
-        cancel: "İptal", confirm_logout: "Evet, çık",
-        nav_rank: "Sıralama", nav_players: "Oyuncular", nav_matches: "Maçlar", nav_top: "Liderler",
-        nav_profile: "Profil", nav_settings: "Ayarlar", nav_console: "Konsol",
-        auth_sub: "Giriş veya kayıt için Google hesabınızı bağlayın", auth_login: "Google ile giriş yap", auth_signin: "Google ile kaydol",
-        saved_toast: "Otomatik kaydedildi"
-      }
-    };
-
     const tg = window.Telegram?.WebApp;
     tg?.ready(); tg?.expand();
 
-    let lang = localStorage.getItem("csmo_lang") || "ru";
-    let themeVal = "dark";
-    let authMode = "login";
-    let activeTab = "rankings";
-    let me = null;
-    let avatarDataUrl = null;
-    let toastTimer = null;
-    let state = { teams: [], players: [], matches: [], leaderboard: [] };
+    const state = {
+      players: [], results: [], clans: [], audit: [],
+      page: 1, perPage: 12, expandedClanId: null, savedScroll: 0, activeTab: "players"
+    };
 
-    const headersAuth = () => ({
-      "Content-Type": "application/json",
-      "X-Tg-Init-Data": tg?.initData || "",
-      "ngrok-skip-browser-warning": "true"
-    });
-
-    function showToast(msg) {
+    function toast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 1800);
+      el.textContent = msg; el.classList.remove("hidden");
+      clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.add("hidden"), 1800);
+    }
+    function headers() {
+      return { "Content-Type": "application/json", "X-Tg-Init-Data": tg?.initData || "", "ngrok-skip-browser-warning": "true" };
+    }
+    async function tryFetch(path, opts = {}) {
+      const r = await fetch(`${API_BASE}${path}`, { ...opts, headers: { ...headers(), ...(opts.headers || {}) } });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    }
+    function flagEmoji(code = "") {
+      const c = String(code).toUpperCase().slice(0, 2);
+      if (!/^[A-Z]{2}$/.test(c)) return "🏳️";
+      return String.fromCodePoint(...[...c].map(ch => 127397 + ch.charCodeAt(0)));
+    }
+    function formatDateHeading(iso) {
+      const d = new Date(iso || Date.now());
+      const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      const day = d.getUTCDate();
+      const suf = (day % 10 === 1 && day !== 11) ? "st" : (day % 10 === 2 && day !== 12) ? "nd" : (day % 10 === 3 && day !== 13) ? "rd" : "th";
+      return `Results for ${months[d.getUTCMonth()]} ${day}${suf} ${d.getUTCFullYear()}`;
     }
 
-    function syncDropdown(name, value, labelText) {
-      const root = document.querySelector(`.dd[data-dd="${name}"]`);
-      if (!root) return;
-      root.querySelector(".dd-label").textContent = labelText;
-      root.querySelectorAll(".dd-item").forEach(btn => btn.classList.toggle("active", btn.dataset.val === value));
-    }
-
-    function applyLang(nextLang) {
-      lang = I18N[nextLang] ? nextLang : "ru";
-      localStorage.setItem("csmo_lang", lang);
-      document.documentElement.lang = lang;
-      syncDropdown("set-lang", lang, LANG_LABELS[lang]);
-      syncDropdown("auth-lang", lang, LANG_SHORT[lang]);
-      const d = I18N[lang];
-      document.querySelectorAll("[data-i18n]").forEach(el => { if (d[el.dataset.i18n]) el.textContent = d[el.dataset.i18n]; });
-      document.querySelectorAll("[data-i18n-ph]").forEach(el => { if (d[el.dataset.i18nPh]) el.placeholder = d[el.dataset.i18nPh]; });
-      document.getElementById("auth-subtitle").textContent = d.auth_sub;
-      document.getElementById("auth-cta").textContent = authMode === "login" ? d.auth_login : d.auth_signin;
-    }
-
-    function applyTheme(t) {
-      themeVal = t || "dark";
-      syncDropdown("set-theme", themeVal, themeVal[0].toUpperCase() + themeVal.slice(1));
-      document.documentElement.dataset.theme = themeVal === "auto"
-        ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
-        : themeVal;
-    }
-
-    async function api(path, method = "GET", body = null) {
-      const opts = { method, headers: headersAuth() };
-      if (body !== null) opts.body = JSON.stringify(body);
-      const res = await fetch(`${API_BASE}${path}`, opts);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
-      return data;
-    }
-
-    async function autoSaveSettings() {
-      if (!tg?.initData) return;
-      try {
-        me = await api("/profile/update", "POST", {
-          lang, theme: themeVal,
-          privacy: {
-            hide_id: document.getElementById("priv-hide-id").checked,
-            hide_avatar: document.getElementById("priv-hide-avatar").checked,
-            hide_stats: document.getElementById("priv-hide-stats").checked
-          },
-          notifications: {
-            points: document.getElementById("notif-points").checked,
-            events: document.getElementById("notif-events").checked
-          }
-        });
-        showToast(I18N[lang].saved_toast);
-      } catch (e) { showToast(e.message); }
-    }
-
-    document.querySelectorAll(".dd").forEach(root => {
-      const btn = root.querySelector(".dd-btn");
-      const menu = root.querySelector(".dd-menu");
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const willOpen = menu.classList.contains("hidden");
-        document.querySelectorAll(".dd-menu").forEach(m => m.classList.add("hidden"));
-        if (willOpen) menu.classList.remove("hidden");
-      });
-      menu.querySelectorAll(".dd-item").forEach(item => {
-        item.addEventListener("click", async (e) => {
-          e.stopPropagation();
-          const val = item.dataset.val;
-          const name = root.dataset.dd;
-          menu.classList.add("hidden");
-          if (name === "auth-lang") applyLang(val);
-          if (name === "set-lang") { applyLang(val); await autoSaveSettings(); }
-          if (name === "set-theme") { applyTheme(val); await autoSaveSettings(); }
-        });
-      });
-    });
-    document.addEventListener("click", () => document.querySelectorAll(".dd-menu").forEach(m => m.classList.add("hidden")));
-
-    function avatarHtml(url, name, extra = "") {
-      const ch = (name || "?").slice(0, 1).toUpperCase();
-      return url
-        ? `<img class="avatar ${extra}" src="${url}" alt="" />`
-        : `<div class="avatar ${extra}">${ch}</div>`;
-    }
-
-    function getBotFriendId(tgId) {
-      const key = `csmo_bot_id_${tgId || "guest"}`;
-      let id = localStorage.getItem(key);
-      if (!id) {
-        id = String(Math.floor(10000000 + Math.random() * 90000000));
-        localStorage.setItem(key, id);
+    function switchTab(tab) {
+      if (state.activeTab === "top-clans" && tab !== "top-clans") state.savedScroll = window.scrollY;
+      state.activeTab = tab;
+      document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".hltv-top button, .bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      if (tab === "top-clans" && state.savedScroll) {
+        requestAnimationFrame(() => window.scrollTo({ top: state.savedScroll, behavior: "instant" }));
       }
-      return id;
     }
 
-    function renderMe() {
-      if (!me) return;
-      document.getElementById("my-avatar-wrap").innerHTML = avatarHtml(me.avatar_url, me.display_name);
-      document.getElementById("my-name").textContent = me.display_name || "User";
-      document.getElementById("my-role").textContent = me.role || "user";
-      const isOwner = me.role === "owner";
-      document.getElementById("my-game-id").textContent = isOwner ? "00000001" : String(me.tg_id || "00000002").padStart(8, "0").slice(-8);
-      document.getElementById("my-bot-id").textContent = getBotFriendId(me.tg_id);
-      document.getElementById("my-tg-id").textContent = me.tg_id || "—";
-      document.getElementById("my-country").textContent = me.country || "—";
-      document.getElementById("my-bio").textContent = me.bio || "";
-      document.getElementById("my-points").textContent = me.points ?? 0;
-      document.getElementById("my-level").textContent = me.level ?? 1;
+    document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+    document.getElementById("modal-close").onclick = () => document.getElementById("detail-modal").classList.add("hidden");
 
-      document.getElementById("prof-name").value = me.display_name || "";
-      document.getElementById("prof-country").value = me.country || "";
-      document.getElementById("prof-bio").value = me.bio || "";
-
-      const p = me.privacy || {}, n = me.notifications || {};
-      document.getElementById("priv-hide-id").checked = !!p.hide_id;
-      document.getElementById("priv-hide-avatar").checked = !!p.hide_avatar;
-      document.getElementById("priv-hide-stats").checked = !!p.hide_stats;
-      document.getElementById("notif-points").checked = n.points !== false;
-      document.getElementById("notif-events").checked = n.events !== false;
-
-      const canConsole = (me.perms || []).includes("*") || (me.perms || []).includes("console.access");
-      document.getElementById("nav-console").classList.toggle("hidden", !canConsole);
+    function openModal(title, html) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = html;
+      document.getElementById("detail-modal").classList.remove("hidden");
     }
 
-    function renderData() {
-      const q = document.getElementById("search-input").value.trim().toLowerCase();
-      const teams = state.teams.filter(t => !q || (t.name || "").toLowerCase().includes(q) || (t.country || "").toLowerCase().includes(q));
-      document.querySelector("#tbl-rankings tbody").innerHTML = teams.map(t =>
-        `<tr><td>#${t.world_rank}</td><td><strong>${t.name}</strong></td><td>${t.country || "-"}</td><td>${t.wins}</td><td>${t.losses}</td></tr>`
-      ).join("");
+    async function loadAll() {
+      const ov = await tryFetch("/public/overview").catch(() => ({ players: [], matches: [], teams: [] }));
+      state.players = (ov.players || []).map((p, i) => ({
+        id: p.id ?? i + 1,
+        nickname: p.nickname || "Player",
+        real_name: p.real_name || p.name || "",
+        country: p.country || "UA",
+        photo_url: p.photo_url || p.avatar_url || "",
+        rating_20: Number(p.rating_20 ?? 1.0),
+        kd: Number(p.kd ?? 1.0),
+        adr: Number(p.adr ?? 75)
+      }));
 
-      const players = state.players.filter(p => !q || (p.nickname || "").toLowerCase().includes(q));
-      document.querySelector("#tbl-players tbody").innerHTML = players.map(p =>
-        `<tr><td><strong>${p.nickname}</strong></td><td>${p.country || "-"}</td><td>${Number(p.kd).toFixed(2)}</td><td>${Number(p.adr).toFixed(1)}</td><td>${Number(p.kast).toFixed(1)}%</td><td>${Number(p.hs_pct).toFixed(1)}%</td><td class="rating-good">${Number(p.rating_20).toFixed(2)}</td></tr>`
-      ).join("");
+      const resApi = await tryFetch("/public/results").catch(() => null);
+      state.results = resApi?.results || (ov.matches || []).map((m, i) => ({
+        id: m.id ?? i + 1,
+        date: m.date || "2026-12-26",
+        tournament: m.tournament || "CSMO Cup",
+        format: (m.format || "bo3").toLowerCase(),
+        team_a: m.team_a || `Team #${m.team_a_id || 1}`,
+        team_b: m.team_b || `Team #${m.team_b_id || 2}`,
+        logo_a: m.logo_a || "",
+        logo_b: m.logo_b || "",
+        score_a: Number(m.score_a ?? 2),
+        score_b: Number(m.score_b ?? 0),
+        mvp: m.mvp || "—",
+        maps: m.maps || []
+      }));
 
-      document.getElementById("tab-matches").innerHTML = state.matches.map(m =>
-        `<div class="card"><div class="muted">${m.format || "BO3"}</div><div>#${m.team_a_id} <strong>${m.score_a}:${m.score_b}</strong> #${m.team_b_id}</div></div>`
-      ).join("") || `<div class="card muted">—</div>`;
+      const period = document.getElementById("clan-period").value;
+      const clansApi = await tryFetch(`/public/top-clans?period=${encodeURIComponent(period)}`).catch(() => null);
+      state.clans = clansApi?.clans || (ov.teams || []).map((t, i) => ({
+        id: t.id ?? i + 1,
+        rank: t.world_rank ?? i + 1,
+        delta: t.delta ?? 0,
+        name: t.name || "Clan",
+        tag: t.tag || "",
+        region: t.region || "EU",
+        country: t.country || "",
+        logo_url: t.logo_url || "",
+        points: Number(t.points ?? (1000 - i * 40)),
+        wins: Number(t.wins ?? 0),
+        losses: Number(t.losses ?? 0),
+        activity: Number(t.activity ?? 0),
+        prev_points: Number(t.prev_points ?? 0),
+        founder: t.founder || "—",
+        captain: t.captain || "—",
+        roster: t.roster || []
+      }));
 
-      document.querySelector("#tbl-lb tbody").innerHTML = state.leaderboard.map((u, i) =>
-        `<tr><td>#${i + 1}</td><td>${avatarHtml(u.avatar_url, u.display_name, "avatar-sm")}<strong>${u.display_name || "User"}</strong></td><td>${u.custom_id || ""}</td><td>${u.level || 1}</td><td><strong>${u.points || 0}</strong></td></tr>`
-      ).join("");
+      const auditApi = await tryFetch("/dev/clans/audit").catch(() => null);
+      state.audit = auditApi?.logs || [];
+      renderPlayers(); renderResults(); renderClans(); renderAudit();
     }
 
-    async function loadOverview() {
-      try {
-        const [ov, lb] = await Promise.all([
-          fetch(`${API_BASE}/public/overview`, { headers: { "ngrok-skip-browser-warning": "true" } }).then(r => r.json()),
-          fetch(`${API_BASE}/public/leaderboard`, { headers: { "ngrok-skip-browser-warning": "true" } }).then(r => r.json())
-        ]);
-        state.teams = ov.teams || [];
-        state.players = ov.players || [];
-        state.matches = ov.matches || [];
-        state.leaderboard = lb.users || [];
-        renderData();
-      } catch (_) {}
-    }
+    function renderPlayers() {
+      const q = document.getElementById("p-search").value.trim().toLowerCase();
+      const country = document.getElementById("p-country").value;
+      const sort = document.getElementById("p-sort").value;
 
-    async function loadMe() {
-      if (!tg?.initData) return;
-      try {
-        me = await api("/me");
-        applyLang(me.lang || lang);
-        applyTheme(me.theme || "dark");
-        renderMe();
-      } catch (_) {}
-    }
+      const countries = [...new Set(state.players.map(p => p.country).filter(Boolean))].sort();
+      const sel = document.getElementById("p-country");
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">Все страны</option>` + countries.map(c => `<option value="${c}">${c}</option>`).join("");
+      sel.value = cur;
 
-    document.querySelectorAll("#bottom-nav button").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.tab;
-        if (tab === "console" && document.getElementById("nav-console").classList.contains("hidden")) return;
-        activeTab = tab;
-        document.querySelectorAll("#bottom-nav button").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("search-bar").classList.toggle("hidden", tab === "settings");
-        document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
-        document.getElementById(`tab-${tab}`).classList.remove("hidden");
-      });
-    });
+      let list = state.players.filter(p =>
+        (!q || p.nickname.toLowerCase().includes(q) || p.real_name.toLowerCase().includes(q)) &&
+        (!country || p.country === country)
+      );
+      list.sort((a, b) => sort === "alpha" ? a.nickname.localeCompare(b.nickname) : b.rating_20 - a.rating_20);
 
-    ["priv-hide-id", "priv-hide-avatar", "priv-hide-stats", "notif-points", "notif-events"].forEach(id => {
-      document.getElementById(id).addEventListener("change", autoSaveSettings);
-    });
+      const totalPages = Math.max(1, Math.ceil(list.length / state.perPage));
+      state.page = Math.min(state.page, totalPages);
+      const slice = list.slice((state.page - 1) * state.perPage, state.page * state.perPage);
 
-    document.getElementById("auth-tab-login").onclick = () => { authMode = "login"; document.getElementById("auth-tab-login").classList.add("active"); document.getElementById("auth-tab-signin").classList.remove("active"); applyLang(lang); };
-    document.getElementById("auth-tab-signin").onclick = () => { authMode = "signin"; document.getElementById("auth-tab-signin").classList.add("active"); document.getElementById("auth-tab-login").classList.remove("active"); applyLang(lang); };
-    document.getElementById("btn-google-auth").onclick = async () => {
-      localStorage.setItem("csmo_google_email", document.getElementById("auth-email").value.trim() || "google-user@gmail.com");
-      document.getElementById("auth-screen").classList.add("hidden");
-      await loadMe();
-      showToast("Google OK");
-    };
+      document.getElementById("players-grid").innerHTML = slice.map(p => `
+        <div class="player-card" data-pid="${p.id}">
+          <div class="player-info">
+            <div class="player-nick">${p.nickname}</div>
+            <div class="player-real">${p.real_name || "—"}</div>
+            <div class="player-country"><span>${flagEmoji(p.country)}</span><span>${p.country || "—"}</span></div>
+          </div>
+          ${p.photo_url ? `<img class="player-photo" src="${p.photo_url}" alt="" />` : `<div class="player-photo"></div>`}
+        </div>
+      `).join("") || `<div class="muted">Нет игроков в БД</div>`;
 
-    document.getElementById("btn-open-edit").onclick = () => document.getElementById("edit-modal").classList.remove("hidden");
-    document.getElementById("btn-close-edit").onclick = () => document.getElementById("edit-modal").classList.add("hidden");
-
-    document.getElementById("avatar-file").onchange = (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      document.getElementById("avatar-file-name").textContent = f.name;
-      const r = new FileReader();
-      r.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement("canvas"); c.width = 256; c.height = 256;
-          const s = Math.min(img.width, img.height);
-          c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
-          avatarDataUrl = c.toDataURL("image/jpeg", 0.85);
-          const prev = document.getElementById("avatar-preview"); prev.src = avatarDataUrl; prev.classList.remove("hidden");
+      document.getElementById("p-page-info").textContent = `${state.page} / ${totalPages}`;
+      document.querySelectorAll(".player-card").forEach(el => {
+        el.onclick = () => {
+          const p = state.players.find(x => String(x.id) === el.dataset.pid);
+          if (!p) return;
+          openModal(p.nickname, `
+            <div class="row">
+              ${p.photo_url ? `<img src="${p.photo_url}" style="width:78px;height:78px;border-radius:8px;object-fit:cover;object-position:top" />` : ""}
+              <div>
+                <div><strong>${p.real_name || p.nickname}</strong></div>
+                <div class="muted">${flagEmoji(p.country)} ${p.country}</div>
+                <div class="muted">Rating 2.0: <strong>${p.rating_20.toFixed(2)}</strong> • K/D: ${p.kd.toFixed(2)} • ADR: ${p.adr.toFixed(1)}</div>
+              </div>
+            </div>
+          `);
         };
-        img.src = r.result;
-      };
-      r.readAsDataURL(f);
-    };
+      });
+    }
 
-    document.getElementById("btn-upload-avatar").onclick = async () => {
-      if (!avatarDataUrl) return;
-      try { await api("/profile/avatar", "POST", { data_url: avatarDataUrl }); await loadOverview(); await loadMe(); showToast(I18N[lang].saved_toast); } catch (e) { showToast(e.message); }
-    };
-    document.getElementById("btn-del-avatar").onclick = async () => {
-      try { await api("/profile/avatar", "DELETE"); avatarDataUrl = null; document.getElementById("avatar-preview").classList.add("hidden"); document.getElementById("avatar-file-name").textContent = "—"; await loadOverview(); await loadMe(); showToast(I18N[lang].saved_toast); } catch (e) { showToast(e.message); }
-    };
-    document.getElementById("btn-save-profile").onclick = async () => {
+    function renderResults() {
+      const q = document.getElementById("r-search").value.trim().toLowerCase();
+      const date = document.getElementById("r-date").value;
+      const fmt = document.getElementById("r-fmt").value;
+      const list = state.results.filter(m =>
+        (!q || m.team_a.toLowerCase().includes(q) || m.team_b.toLowerCase().includes(q) || m.tournament.toLowerCase().includes(q)) &&
+        (!date || String(m.date).startsWith(date)) &&
+        (!fmt || m.format === fmt)
+      );
+      const groups = {};
+      list.forEach(m => { (groups[m.date] = groups[m.date] || []).push(m); });
+
+      document.getElementById("results-groups").innerHTML = Object.entries(groups).map(([d, items]) => `
+        <div class="date-head">${formatDateHeading(d)}</div>
+        ${items.map(m => {
+          const aWin = m.score_a > m.score_b;
+          return `
+            <div class="result-row" data-mid="${m.id}">
+              <div class="team-left"><span class="team-name ${aWin ? "win" : "loss"}">${m.team_a}</span></div>
+              ${m.logo_a ? `<img class="logo-sm" src="${m.logo_a}" alt="" />` : `<span></span>`}
+              <div class="score-box"><span class="${aWin ? "win" : "loss"}">${m.score_a}</span>:<span class="${!aWin ? "win" : "loss"}">${m.score_b}</span></div>
+              ${m.logo_b ? `<img class="logo-sm" src="${m.logo_b}" alt="" />` : `<span></span>`}
+              <div class="team-right"><span class="team-name ${!aWin ? "win" : "loss"}">${m.team_b}</span></div>
+              <span class="muted">🏆</span>
+              <div class="fmt">${m.format}</div>
+            </div>
+          `;
+        }).join("")}
+      `).join("") || `<div class="muted">Нет сыгранных матчей</div>`;
+
+      document.querySelectorAll(".result-row").forEach(el => {
+        el.onclick = () => {
+          const m = state.results.find(x => String(x.id) === el.dataset.mid);
+          if (!m) return;
+          openModal(`${m.team_a} vs ${m.team_b}`, `
+            <div class="muted">${m.tournament} • ${m.date} • ${m.format.toUpperCase()}</div>
+            <div style="font-size:22px;font-weight:800;margin:8px 0">${m.score_a} : ${m.score_b}</div>
+            <div>MVP: <strong>${m.mvp}</strong></div>
+            <div class="muted" style="margin-top:8px">${(m.maps || []).map(mp => `${mp.map}: ${mp.score}`).join(" • ") || "Карты не указаны"}</div>
+          `);
+        };
+      });
+    }
+
+    function renderClans() {
+      const q = document.getElementById("c-search").value.trim().toLowerCase();
+      const region = document.getElementById("c-region").value;
+      const sort = document.getElementById("c-sort").value;
+
+      let list = state.clans.filter(c =>
+        (!q || c.name.toLowerCase().includes(q) || (c.tag || "").toLowerCase().includes(q) || (c.roster || []).some(r => (r.nickname || r).toLowerCase().includes(q))) &&
+        (!region || c.region === region)
+      );
+      if (sort === "wins") list.sort((a, b) => b.wins - a.wins);
+      else if (sort === "activity") list.sort((a, b) => b.activity - a.activity);
+      else list.sort((a, b) => a.rank - b.rank || b.points - a.points);
+
+      document.getElementById("clans-list").innerHTML = list.map(c => {
+        const open = state.expandedClanId === c.id;
+        const d = Number(c.delta || 0);
+        const deltaHtml = d > 0 ? `<div class="delta-up">+${d}</div>` : d < 0 ? `<div class="delta-down">${d}</div>` : `<div class="delta-flat">-</div>`;
+        const rosterNames = (c.roster || []).map(r => r.nickname || r).join(" • ") || "—";
+        const tiles = (c.roster || []).map(r => {
+          const nick = r.nickname || r;
+          const photo = r.photo_url || "";
+          return `<div class="roster-tile">${photo ? `<img src="${photo}" alt="" />` : `<div style="height:68px;background:#1a2533"></div>`}<div class="r-nick">${nick}</div><div class="r-meta">${r.role || "Member"} • ${r.rating || "1.00"}</div></div>`;
+        }).join("");
+
+        return `
+          <div class="clan-wrap">
+            <div class="clan-row" data-cid="${c.id}">
+              <div class="clan-rank">#${c.rank}</div>
+              ${c.logo_url ? `<img class="logo-sm" src="${c.logo_url}" alt="" />` : `<span></span>`}
+              <div style="min-width:0">
+                <div class="clan-title-line"><span class="clan-name">${c.name}</span><span class="clan-pts">(${c.points} points)</span></div>
+                <div class="clan-roster">${rosterNames}</div>
+              </div>
+              ${deltaHtml}
+            </div>
+            ${open ? `
+              <div class="clan-expand">
+                <div class="roster-strip">${tiles || `<div class="muted">Состав пуст</div>`}</div>
+                <div class="clan-actions">
+                  <button class="btn" data-cprof="${c.id}">Clan profile</button>
+                  <button class="btn" data-cdet="${c.id}">Ranking details</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("") || `<div class="muted">Кланы не найдены</div>`;
+
+      document.querySelectorAll(".clan-row").forEach(el => {
+        el.onclick = () => {
+          const id = Number(el.dataset.cid);
+          state.expandedClanId = state.expandedClanId === id ? null : id;
+          renderClans();
+        };
+      });
+      document.querySelectorAll("[data-cprof]").forEach(b => {
+        b.onclick = () => {
+          const c = state.clans.find(x => x.id === Number(b.dataset.cprof));
+          if (!c) return;
+          openModal(`${c.name} [${c.tag || "CLAN"}]`, `
+            <div class="muted">Rank #${c.rank} • ${c.points} points • W/L: ${c.wins}/${c.losses}</div>
+            <div style="margin-top:6px">Founder: <strong>${c.founder}</strong> • Captain: <strong>${c.captain}</strong></div>
+            <div class="muted" style="margin-top:6px">Roster: ${(c.roster || []).map(r => r.nickname || r).join(", ") || "—"}</div>
+          `);
+        };
+      });
+      document.querySelectorAll("[data-cdet]").forEach(b => {
+        b.onclick = () => {
+          const c = state.clans.find(x => x.id === Number(b.dataset.cdet));
+          if (!c) return;
+          openModal(`Ranking details — ${c.name}`, `
+            <div>Current points: <strong>${c.points}</strong></div>
+            <div>Previous points: <strong>${c.prev_points}</strong></div>
+            <div>Delta: <strong>${c.delta >= 0 ? "+" + c.delta : c.delta}</strong></div>
+            <div class="muted" style="margin-top:6px">Region: ${c.region} • Activity: ${c.activity}</div>
+          `);
+        };
+      });
+    }
+
+    function renderAudit() {
+      document.getElementById("audit-log").innerHTML = state.audit.length
+        ? state.audit.map(a => `<div>• [${a.ts || ""}] ${a.action}: ${a.detail || ""}</div>`).join("")
+        : "Записей пока нет";
+    }
+
+    ["p-search","p-country","p-sort"].forEach(id => document.getElementById(id).addEventListener("input", () => { state.page = 1; renderPlayers(); }));
+    document.getElementById("p-prev").onclick = () => { if (state.page > 1) { state.page--; renderPlayers(); } };
+    document.getElementById("p-next").onclick = () => { state.page++; renderPlayers(); };
+    ["r-search","r-date","r-fmt"].forEach(id => document.getElementById(id).addEventListener("input", renderResults));
+    ["c-search","c-region","c-sort"].forEach(id => document.getElementById(id).addEventListener("input", renderClans));
+    document.getElementById("clan-period").onchange = loadAll;
+
+    document.getElementById("dc-save").onclick = async () => {
       try {
-        me = await api("/profile/update", "POST", {
-          display_name: document.getElementById("prof-name").value,
-          country: document.getElementById("prof-country").value,
-          bio: document.getElementById("prof-bio").value
+        await tryFetch("/dev/clans/upsert", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("dc-name").value,
+            tag: document.getElementById("dc-tag").value,
+            region: document.getElementById("dc-region").value || "EU",
+            country: document.getElementById("dc-country").value || "",
+            logo_url: document.getElementById("dc-logo").value || "",
+            points: Number(document.getElementById("dc-points").value || 0)
+          })
         });
-        renderMe(); await loadOverview(); document.getElementById("edit-modal").classList.add("hidden"); showToast(I18N[lang].saved_toast);
-      } catch (e) { showToast(e.message); }
+        toast("Клан сохранён"); loadAll();
+      } catch (e) { toast(e.message); }
     };
+    document.getElementById("dc-apply-pts").onclick = async () => {
+      try {
+        await tryFetch("/dev/clans/points", {
+          method: "POST",
+          body: JSON.stringify({ clan_id: Number(document.getElementById("dc-clan-id").value), delta: Number(document.getElementById("dc-delta").value) })
+        });
+        toast("Очки обновлены"); loadAll();
+      } catch (e) { toast(e.message); }
+    };
+    document.getElementById("dc-recalc").onclick = async () => { try { await tryFetch("/dev/clans/recalculate", { method: "POST" }); toast("Пересчитано"); loadAll(); } catch (e) { toast(e.message); } };
+    document.getElementById("dc-new-season").onclick = async () => { try { await tryFetch("/dev/clans/season", { method: "POST", body: JSON.stringify({ name: document.getElementById("dc-season").value }) }); toast("Сезон создан"); loadAll(); } catch (e) { toast(e.message); } };
+    document.getElementById("dc-freeze").onclick = async () => { try { await tryFetch("/dev/clans/freeze", { method: "POST" }); toast("Статус заморозки изменён"); loadAll(); } catch (e) { toast(e.message); } };
+    document.getElementById("dc-reset").onclick = async () => { try { await tryFetch("/dev/clans/reset", { method: "POST" }); toast("Рейтинг сброшен"); loadAll(); } catch (e) { toast(e.message); } };
 
-    document.getElementById("btn-logout-account").onclick = () => document.getElementById("logout-modal").classList.remove("hidden");
-    document.getElementById("btn-cancel-logout").onclick = () => document.getElementById("logout-modal").classList.add("hidden");
-    document.getElementById("btn-confirm-logout").onclick = () => {
-      localStorage.removeItem("csmo_google_email");
-      document.getElementById("logout-modal").classList.add("hidden");
-      document.getElementById("auth-screen").classList.remove("hidden");
-    };
-
-    document.getElementById("btn-add-team").onclick = async () => {
-      try { await api("/admin/teams", "POST", { name: document.getElementById("t-name").value, country: document.getElementById("t-country").value, world_rank: Number(document.getElementById("t-rank").value || 999) }); loadOverview(); showToast("OK"); } catch (e) { showToast(e.message); }
-    };
-    document.getElementById("btn-add-player").onclick = async () => {
-      try { await api("/admin/players", "POST", { nickname: document.getElementById("p-nick").value, country: document.getElementById("p-country").value, rating_20: Number(document.getElementById("p-rating").value || 1), kd: Number(document.getElementById("p-kd").value || 1), adr: Number(document.getElementById("p-adr").value || 70) }); loadOverview(); showToast("OK"); } catch (e) { showToast(e.message); }
-    };
-    document.getElementById("btn-points").onclick = async () => {
-      try { const r = await api("/dev/points", "POST", { target_tg_id: Number(document.getElementById("pt-tg").value), delta: Number(document.getElementById("pt-delta").value), reason: document.getElementById("pt-reason").value || "manual", confirm: document.getElementById("pt-confirm").checked }); showToast(`Points: ${r.points}`); } catch (e) { showToast(e.message); }
-    };
-    document.getElementById("btn-ban").onclick = async () => {
-      try { await api("/dev/ban", "POST", { target_tg_id: Number(document.getElementById("ban-tg").value), reason: document.getElementById("ban-reason").value || "ban", permanent: document.getElementById("ban-perm").checked, confirm: document.getElementById("ban-confirm").checked }); showToast("Banned"); } catch (e) { showToast(e.message); }
-    };
-
-    document.getElementById("btn-reload").onclick = async () => { await loadOverview(); await loadMe(); showToast("OK"); };
-    document.getElementById("search-input").oninput = renderData;
-
-    applyLang(lang);
-    applyTheme("dark");
-    document.getElementById("auth-screen").classList.toggle("hidden", !!localStorage.getItem("csmo_google_email"));
-    loadOverview();
-    loadMe();
-
-    setInterval(async () => {
-      const modalOpen = !document.getElementById("edit-modal").classList.contains("hidden") || !document.getElementById("logout-modal").classList.contains("hidden");
-      if (modalOpen) return;
-      await loadOverview();
-      if (activeTab === "profile") await loadMe();
-    }, 2500);
+    loadAll();
+    setInterval(loadAll, 5000);
   </script>
 </body>
 </html>
