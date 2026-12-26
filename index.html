@@ -56,7 +56,8 @@
     }
     body {
       margin: 0;
-      font-family: Inter, system-ui, -apple-system, sans-serif;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
       background: var(--bg);
       color: var(--text);
       padding-bottom: calc(74px + env(safe-area-inset-bottom));
@@ -73,19 +74,19 @@
     header {
       position: sticky; top: 0; z-index: 20;
       background: var(--panel); border-bottom: 1px solid var(--border);
-      padding: 10px 14px; display: flex; gap: 8px; align-items: center; justify-content: space-between;
+      padding: 9px 12px; display: flex; gap: 8px; align-items: center; justify-content: space-between;
     }
-    .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.4px; }
+    .brand { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; }
     .brand span { color: var(--accent); }
-    main { max-width: 1120px; margin: 12px auto; padding: 0 12px; }
+    main { max-width: 1120px; margin: 10px auto; padding: 0 10px; }
     .bar {
-      display: flex; gap: 8px; align-items: center; margin-bottom: 12px;
-      background: var(--panel); padding: 9px 10px; border: 1px solid var(--border);
+      display: flex; gap: 8px; align-items: center; margin-bottom: 10px;
+      background: var(--panel); padding: 7px 8px; border: 1px solid var(--border);
     }
-    .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    .field-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input, textarea, button.action {
       width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 11px; font-size: 13px;
+      padding: 8px 10px; font-size: 12px;
       transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease;
     }
     textarea { resize: none; }
@@ -94,88 +95,88 @@
     button.action:active, button.ghost:active { transform: scale(0.98); }
     button.ghost {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      cursor: pointer; padding: 8px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; padding: 7px 11px; font-size: 12px; font-weight: 600;
     }
     button.danger-btn {
       background: var(--bad); border: 1px solid #b52b38; color: #fff;
-      cursor: pointer; padding: 9px 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; padding: 8px 11px; font-size: 12px; font-weight: 700;
     }
     button.danger-full {
-      width: 100%; padding: 11px; border: 1px solid #b52b38;
-      background: var(--bad); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+      width: 100%; padding: 10px; border: 1px solid #b52b38;
+      background: var(--bad); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;
     }
 
     .file-hidden { display: none; }
     .file-picker {
       display: flex; align-items: center; gap: 10px; width: 100%;
-      background: var(--panel-2); border: 1px solid var(--border); padding: 8px 10px; cursor: pointer;
+      background: var(--panel-2); border: 1px solid var(--border); padding: 7px 9px; cursor: pointer;
     }
     .file-picker-btn {
-      background: var(--accent); color: #fff; padding: 6px 10px;
-      font-size: 12px; font-weight: 700; white-space: nowrap;
+      background: var(--accent); color: #fff; padding: 5px 9px;
+      font-size: 11px; font-weight: 700; white-space: nowrap;
     }
     .file-picker-name {
-      font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
 
     .dd { position: relative; }
     .dd-btn {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      padding: 7px 11px; font-size: 13px; cursor: pointer; min-width: 148px;
+      padding: 6px 10px; font-size: 12px; cursor: pointer; min-width: 136px;
     }
     .dd-menu {
-      position: absolute; top: calc(100% + 4px); right: 0; min-width: 165px; z-index: 95;
+      position: absolute; top: calc(100% + 4px); right: 0; min-width: 155px; z-index: 95;
       background: var(--panel); border: 1px solid var(--border);
       padding: 4px; display: flex; flex-direction: column; gap: 2px;
       box-shadow: 0 12px 28px rgba(0,0,0,0.45); animation: fadeSlideUp 0.15s ease;
     }
     .dd-item {
       width: 100%; text-align: left; background: transparent; border: 0;
-      color: var(--text); padding: 8px 10px; font-size: 13px; cursor: pointer;
+      color: var(--text); padding: 7px 9px; font-size: 12px; cursor: pointer;
     }
     .dd-item:hover, .dd-item.active { background: var(--panel-2); color: var(--accent); font-weight: 600; }
 
-    .check-row { display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 13px; }
+    .check-row { display: flex; align-items: center; gap: 9px; cursor: pointer; font-size: 12px; }
     .check-row input[type="checkbox"] {
       appearance: none; -webkit-appearance: none;
-      width: 18px; height: 18px; flex: 0 0 18px; padding: 0; margin: 0;
+      width: 16px; height: 16px; flex: 0 0 16px; padding: 0; margin: 0;
       background: var(--bg); border: 1.5px solid var(--border);
       position: relative; cursor: pointer;
     }
     .check-row input[type="checkbox"]:checked { border-color: var(--accent); background: #141c29; }
     .check-row input[type="checkbox"]:checked::after {
       content: ""; position: absolute; left: 50%; top: 50%;
-      width: 8px; height: 8px; background: var(--accent); transform: translate(-50%, -50%);
+      width: 7px; height: 7px; background: var(--accent); transform: translate(-50%, -50%);
     }
 
     section:not(.hidden) { animation: fadeSlideUp 0.2s ease; }
 
     /* РЕЙТИНГ КОМАНД */
-    .team-list { display: flex; flex-direction: column; gap: 6px; }
+    .team-list { display: flex; flex-direction: column; gap: 5px; }
     .team-box { background: var(--panel); border: 1px solid var(--border); border-radius: 0; }
     .team-row {
-      display: grid; grid-template-columns: 44px 28px 1fr 44px;
-      align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer;
+      display: grid; grid-template-columns: 40px 24px 1fr 40px;
+      align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer;
     }
-    .team-rank { font-size: 17px; font-weight: 700; color: #d5e0ea; }
-    .team-logo { width: 24px; height: 24px; object-fit: contain; }
-    .team-title { font-size: 15px; font-weight: 700; color: #dce6f0; }
-    .team-pts { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 5px; }
+    .team-rank { font-size: 14px; font-weight: 700; color: #d5e0ea; }
+    .team-logo { width: 22px; height: 22px; object-fit: contain; }
+    .team-title { font-size: 13px; font-weight: 700; color: #dce6f0; }
+    .team-pts { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 5px; }
     .team-roster { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .chg-up { color: var(--good); font-weight: 700; text-align: right; font-size: 14px; }
-    .chg-down { color: var(--bad); font-weight: 700; text-align: right; font-size: 14px; }
-    .chg-flat { color: var(--flat); font-weight: 700; text-align: right; font-size: 14px; }
+    .chg-up { color: var(--good); font-weight: 700; text-align: right; font-size: 12px; }
+    .chg-down { color: var(--bad); font-weight: 700; text-align: right; font-size: 12px; }
+    .chg-flat { color: var(--flat); font-weight: 700; text-align: right; font-size: 12px; }
     .team-expand { border-top: 1px solid var(--border); background: #151d27; }
     .team-photos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 8px; }
     .team-photo-item { text-align: center; min-width: 0; }
-    .team-photo-item img { width: 100%; height: 74px; object-fit: cover; object-position: top; display: block; background: #1d2734; }
-    .team-photo-item span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .team-photo-item img { width: 100%; height: 66px; object-fit: cover; object-position: top; display: block; background: #1d2734; }
+    .team-photo-item span { display: block; font-size: 10px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .team-divider { height: 1px; background: var(--border); }
     .team-links { display: grid; grid-template-columns: 1fr 1fr; }
     .team-links button {
-      background: transparent; border: 0; color: var(--muted); padding: 10px 8px;
-      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: transparent; border: 0; color: var(--muted); padding: 9px 6px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
     }
     .team-links button:first-child { border-right: 1px solid var(--border); }
 
@@ -183,19 +184,19 @@
     .p-loc {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      font-size: 12px;
-      line-height: 1.15;
-      color: #9aa7b5;
+      gap: 5px;
+      margin-top: 2px;
+      font-size: 11px;
+      line-height: 1.1;
+      color: #8f9dab;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .p-flag-img {
-      width: 18px;
-      height: 12px;
-      flex: 0 0 18px;
+      width: 16px;
+      height: 11px;
+      flex: 0 0 16px;
       display: block;
       border: 1px solid #090c10;
       border-radius: 0;
@@ -203,11 +204,11 @@
       background: #121820;
     }
 
-    /* КАРТОЧКИ (КЛАНЫ / ТОП ИГРОКОВ) */
+    /* КАРТОЧКИ (КЛАНЫ / ТОП ИГРОКОВ) — компактный прямоугольник как на скрине */
     .players-2col {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 6px;
     }
     .p-card {
       position: relative;
@@ -217,7 +218,8 @@
       background: #1b2530;
       border: 1px solid #2c3b4c;
       border-radius: 0;
-      min-height: 86px;
+      min-height: 68px;
+      max-height: 74px;
       overflow: hidden;
       cursor: pointer;
     }
@@ -225,15 +227,15 @@
     .p-meta {
       flex: 1 1 auto;
       min-width: 0;
-      padding: 10px 6px 10px 11px;
+      padding: 7px 6px 7px 9px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 2px;
+      gap: 1px;
       z-index: 1;
     }
     .p-nick {
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 700;
       line-height: 1.15;
       color: #cfd8e3;
@@ -242,16 +244,16 @@
       text-overflow: ellipsis;
     }
     .p-name {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 400;
-      line-height: 1.2;
+      line-height: 1.15;
       color: #7d8b99;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .p-img {
-      width: 86px;
+      width: 72px;
       height: auto;
       align-self: stretch;
       flex-shrink: 0;
@@ -259,17 +261,19 @@
       object-position: center top;
       pointer-events: none;
       display: block;
+      background: #1b2530;
     }
 
-    /* ПРОФИЛЬ */
+    /* ПРОФИЛЬ — единый фон и пропорции с «Топом» */
     .profile-banner {
       position: relative;
       display: flex;
       justify-content: space-between;
       align-items: stretch;
-      background: #2f3b47;
-      border: 1px solid #0b0e12;
-      min-height: 112px;
+      background: #1b2530;
+      border: 1px solid #2c3b4c;
+      min-height: 86px;
+      max-height: 98px;
       overflow: hidden;
       cursor: pointer;
     }
@@ -277,44 +281,51 @@
     .profile-banner-left {
       flex: 1 1 auto;
       min-width: 0;
-      padding: 14px 10px 12px 14px;
+      padding: 9px 8px 9px 12px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 4px;
+      gap: 2px;
       z-index: 1;
     }
     .profile-banner-nick {
-      font-size: 22px;
+      font-size: 15px;
       font-weight: 700;
-      color: #93a7ba;
-      line-height: 1.1;
+      color: #cfd8e3;
+      line-height: 1.15;
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .profile-banner-sub {
-      font-size: 14px;
-      color: #7f8f9e;
+      font-size: 11px;
+      color: #8b99a8;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .profile-banner-ids {
       font-size: 11px;
-      color: #6d7d8c;
-      margin-top: 2px;
+      color: #7d8b99;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .profile-banner-right {
-      width: 116px;
+      width: 92px;
+      align-self: stretch;
       flex-shrink: 0;
       display: flex;
       align-items: stretch;
-      justify-content: flex-end;
+      justify-content: stretch;
       position: relative;
       overflow: hidden;
       cursor: pointer;
+      background: #1b2530;
     }
     .profile-banner-right img {
       width: 100%;
@@ -323,30 +334,20 @@
       object-position: center top;
       display: block;
     }
-    .profile-avatar-hint {
-      position: absolute;
-      bottom: 4px;
-      right: 4px;
-      font-size: 10px;
-      background: rgba(10, 14, 20, 0.72);
-      color: #dce6f0;
-      padding: 2px 5px;
-      border: 1px solid #2c3b4d;
-    }
 
     /* ВКЛАДКИ СТАТИСТИКИ */
     .stat-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 8px;
     }
     .stat-tab-btn {
       background: var(--panel);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 9px;
-      font-size: 13px;
+      padding: 8px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -358,43 +359,43 @@
     .stat-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 8px;
+      gap: 6px;
+      margin-top: 6px;
     }
     .stat-box {
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 10px 8px;
+      padding: 8px 6px;
       text-align: center;
     }
-    .stat-val { font-size: 17px; font-weight: 700; color: var(--text); }
-    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .stat-val { font-size: 14px; font-weight: 700; color: var(--text); }
+    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
     .chart-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 10px;
-      margin-top: 8px;
+      padding: 9px;
+      margin-top: 6px;
     }
-    .chart-title { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .chart-title { font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
 
     .avatar {
-      width: 68px; height: 68px; border-radius: 50%; object-fit: cover;
+      width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
       background: var(--panel-2); border: 2px solid var(--accent);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 22px;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px;
     }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
-    .card { background: var(--panel); border: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 9px; }
-    .setting-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 13px; font-weight: 600; }
-    .badge { display: inline-flex; align-items: center; padding: 2px 7px; font-size: 11px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 8px; }
+    .card { background: var(--panel); border: 1px solid var(--border); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .setting-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 0; font-size: 12px; font-weight: 600; }
+    .badge { display: inline-flex; align-items: center; padding: 1px 6px; font-size: 10px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
     .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .muted { color: var(--muted); font-size: 12px; }
+    .muted { color: var(--muted); font-size: 11px; }
     .hidden { display: none !important; }
 
     .toast {
       position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 120;
       transform: translateX(-50%); background: var(--panel-2); color: var(--text);
-      border: 1px solid var(--accent); padding: 9px 14px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--accent); padding: 8px 13px; font-size: 12px; font-weight: 600;
       animation: fadeSlideUp 0.18s ease;
     }
 
@@ -405,8 +406,8 @@
     }
     .modal-card {
       width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;
-      background: var(--panel); border: 1px solid var(--border); padding: 14px;
-      display: flex; flex-direction: column; gap: 10px; animation: fadeSlideUp 0.2s ease;
+      background: var(--panel); border: 1px solid var(--border); padding: 13px;
+      display: flex; flex-direction: column; gap: 9px; animation: fadeSlideUp 0.2s ease;
     }
     .auth-overlay {
       position: fixed; inset: 0; z-index: 85; background: var(--bg);
@@ -414,12 +415,12 @@
     }
     .auth-card {
       width: 100%; max-width: 390px; background: var(--panel); border: 1px solid var(--border);
-      padding: 20px; display: flex; flex-direction: column; gap: 12px;
+      padding: 18px; display: flex; flex-direction: column; gap: 11px;
     }
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--bg); padding: 4px; }
-    .auth-tabs button { padding: 8px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; }
+    .auth-tabs button { padding: 7px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; font-size: 12px; }
     .auth-tabs button.active { background: var(--panel-2); color: var(--text); }
-    .google-btn { width: 100%; padding: 11px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 700; cursor: pointer; }
+    .google-btn { width: 100%; padding: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 700; cursor: pointer; font-size: 12px; }
 
     /* НИЖНЯЯ НАВИГАЦИЯ */
     .bottom-nav {
@@ -443,7 +444,7 @@
       <div class="row">
         <div class="brand">CSMO <span>ESPORTS</span></div>
         <div class="dd" data-dd="auth-lang">
-          <button type="button" class="dd-btn" style="min-width:100px"><span class="dd-label">RU</span><span>▾</span></button>
+          <button type="button" class="dd-btn" style="min-width:96px"><span class="dd-label">RU</span><span>▾</span></button>
           <div class="dd-menu hidden">
             <button type="button" class="dd-item" data-val="ru">RU</button>
             <button type="button" class="dd-item" data-val="uk">UK</button>
@@ -508,7 +509,7 @@
         </div>
       </div>
       <div class="card">
-        <h3 style="margin:0" data-i18n="privacy">Приватность и уведомления</h3>
+        <h3 style="margin:0;font-size:13px" data-i18n="privacy">Приватность и уведомления</h3>
         <label class="check-row"><input type="checkbox" id="priv-hide-id" /> <span data-i18n="hide_id">Скрывать ID в публичном профиле</span></label>
         <label class="check-row"><input type="checkbox" id="priv-hide-avatar" /> <span data-i18n="hide_avatar">Скрывать аватарку</span></label>
         <label class="check-row"><input type="checkbox" id="priv-hide-stats" /> <span data-i18n="hide_stats">Скрывать очки и уровень</span></label>
@@ -522,31 +523,31 @@
 
     <section id="tab-console" class="grid hidden">
       <div class="card">
-        <h3 style="margin:0">Кланы</h3>
+        <h3 style="margin:0;font-size:13px">Кланы</h3>
         <input id="t-name" placeholder="Название клана" />
         <input id="t-country" placeholder="Страна" />
         <input id="t-rank" type="number" value="10" />
         <button class="action" id="btn-add-team">+ Добавить клан</button>
-        <div style="height:1px;background:var(--border);margin:4px 0"></div>
+        <div style="height:1px;background:var(--border);margin:3px 0"></div>
         <input id="del-clan-q" placeholder="ID или название клана для удаления" />
         <button class="danger-full" id="btn-del-clan">Удалить клан</button>
       </div>
 
       <div class="card">
-        <h3 style="margin:0">Игроки</h3>
+        <h3 style="margin:0;font-size:13px">Игроки</h3>
         <input id="p-nick" placeholder="Ник игрока" />
         <input id="p-country" placeholder="Страна" />
         <input id="p-rating" type="number" step="0.01" value="1.15" />
         <input id="p-kd" type="number" step="0.01" value="1.20" />
         <input id="p-adr" type="number" step="0.1" value="82.0" />
         <button class="action" id="btn-add-player">+ Добавить игрока</button>
-        <div style="height:1px;background:var(--border);margin:4px 0"></div>
+        <div style="height:1px;background:var(--border);margin:3px 0"></div>
         <input id="del-player-q" placeholder="ID / TG ID / Game ID игрока" />
         <button class="danger-full" id="btn-del-player">Удалить игрока</button>
       </div>
 
       <div class="card">
-        <h3 style="margin:0">Очки / Бан</h3>
+        <h3 style="margin:0;font-size:13px">Очки / Бан</h3>
         <input id="pt-tg" type="number" placeholder="TG ID" />
         <input id="pt-delta" type="number" placeholder="Delta" />
         <input id="pt-reason" placeholder="Причина" />
@@ -569,7 +570,7 @@
       </div>
       <div>
         <span class="field-label" data-i18n="nickname">Никнейм</span>
-        <input id="prof-name" placeholder="Никнейм" />
+        <input id="prof-name" maxlength="16" placeholder="Никнейм (до 16 символов)" />
       </div>
       <div>
         <span class="field-label" data-i18n="country">Страна</span>
@@ -669,6 +670,7 @@
   <script>
     const API_BASE = "https://champion-darkroom-ducky.ngrok-free.dev";
     const DEFAULT_AVATAR_URL = "./silhouette.png";
+    const NICK_LIMIT = 16;
     const LANG_LABELS = { ru: "Русский", uk: "Українська", en: "English", tr: "Türkçe" };
     const LANG_SHORT = { ru: "RU", uk: "UK", en: "EN", tr: "TR" };
 
@@ -772,6 +774,12 @@
       "ngrok-skip-browser-warning": "true"
     });
 
+    function limitNick(raw, max = NICK_LIMIT) {
+      const s = String(raw || "").trim();
+      if (!s) return "Player";
+      return s.length > max ? s.slice(0, max) + "…" : s;
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg; el.classList.remove("hidden");
@@ -786,7 +794,10 @@
     }
 
     function avatarSrc(url) {
-      return url || DEFAULT_AVATAR_URL;
+      if (!url) return DEFAULT_AVATAR_URL;
+      if (url.startsWith("data:") || url.startsWith("./")) return url;
+      const sep = url.includes("?") ? "&" : "?";
+      return `${url}${sep}v=${Date.now()}`;
     }
 
     function sparklineSvg(values, color) {
@@ -827,7 +838,7 @@
 
     function renderProfileCardHtml(u, options = {}) {
       const { editable = false, tabKey = "overview", prefix = "my" } = options;
-      const nick = u.display_name || u.nickname || "Player";
+      const nick = limitNick(u.display_name || u.nickname || "Player");
       const sub = u.bio || u.real_name || "Игрок CSMO";
       const country = u.country || "Ukraine";
       const isOwner = u.role === "owner";
@@ -850,7 +861,6 @@
           </div>
           <div class="profile-banner-right" ${editable ? 'id="my-avatar-edit-trigger"' : ""}>
             <img src="${avatarSrc(u.avatar_url)}" alt="${nick}" />
-            ${editable ? `<span class="profile-avatar-hint">Ава</span>` : ""}
           </div>
         </div>
 
@@ -992,7 +1002,7 @@
         document.getElementById("edit-avatar-modal").classList.remove("hidden");
       });
       document.getElementById("my-card-edit-trigger")?.addEventListener("click", () => {
-        document.getElementById("prof-name").value = me.display_name || "";
+        document.getElementById("prof-name").value = limitNick(me.display_name || "");
         document.getElementById("prof-country").value = me.country || "";
         document.getElementById("prof-bio").value = me.bio || "";
         document.getElementById("edit-info-modal").classList.remove("hidden");
@@ -1016,7 +1026,7 @@
     function openUserProfileModal(u) {
       currentViewedUser = u;
       viewStatTab = "overview";
-      document.getElementById("view-profile-title").textContent = u.display_name || u.nickname || "Профиль игрока";
+      document.getElementById("view-profile-title").textContent = limitNick(u.display_name || u.nickname || "Профиль игрока");
       renderViewedUser();
       document.getElementById("user-profile-modal").classList.remove("hidden");
     }
@@ -1041,7 +1051,7 @@
         const chg = Number(t.delta ?? t.change ?? 0);
         const chgHtml = chg > 0 ? `<div class="chg-up">+${chg}</div>` : chg < 0 ? `<div class="chg-down">${chg}</div>` : `<div class="chg-flat">-</div>`;
         const roster = Array.isArray(t.roster) ? t.roster : [];
-        const rosterStr = roster.map(p => p.nickname || p).join(" • ") || "—";
+        const rosterStr = roster.map(p => limitNick(p.nickname || p)).join(" • ") || "—";
         const open = expandedTeamId === id;
 
         return `
@@ -1050,7 +1060,7 @@
               <div class="team-rank">#${rank}</div>
               ${t.logo_url ? `<img class="team-logo" src="${t.logo_url}" alt="" />` : `<span></span>`}
               <div style="min-width:0">
-                <div class="team-title">${t.name}<span class="team-pts">(${pts} pts)</span></div>
+                <div class="team-title">${limitNick(t.name)}<span class="team-pts">(${pts} pts)</span></div>
                 <div class="team-roster">${rosterStr}</div>
               </div>
               ${chgHtml}
@@ -1059,8 +1069,8 @@
               <div class="team-expand">
                 <div class="team-photos">
                   ${roster.slice(0, 5).map(p => {
-                    const nick = p.nickname || p;
-                    const photo = p.photo_url || p.avatar_url || DEFAULT_AVATAR_URL;
+                    const nick = limitNick(p.nickname || p);
+                    const photo = avatarSrc(p.photo_url || p.avatar_url || "");
                     return `<div class="team-photo-item"><img src="${photo}" alt="" /><span>${nick}</span></div>`;
                   }).join("")}
                 </div>
@@ -1105,7 +1115,7 @@
         return `
           <div class="p-card" data-cid="${t.id}">
             <div class="p-meta">
-              <div class="p-nick">${t.name || "Clan"}</div>
+              <div class="p-nick">${limitNick(t.name || "Clan")}</div>
               <div class="p-name">Rank #${t.world_rank ?? "—"} • ${t.points ?? 0} pts</div>
               <div class="p-loc">
                 ${flagImgHtml(country)}
@@ -1133,7 +1143,7 @@
       document.getElementById("tab-matches").innerHTML = matches.map(m =>
         `<div class="card">
           <div class="row"><span class="muted">${m.format || "BO3"}</span><span class="muted">${m.date || m.started_at || "—"}</span></div>
-          <div>${m.team_a_name || ("#" + m.team_a_id)} <strong>${m.score_a}:${m.score_b}</strong> ${m.team_b_name || ("#" + m.team_b_id)}</div>
+          <div>${limitNick(m.team_a_name || ("#" + m.team_a_id))} <strong>${m.score_a}:${m.score_b}</strong> ${limitNick(m.team_b_name || ("#" + m.team_b_id))}</div>
         </div>`
       ).join("") || `<div class="card muted">Матчи не найдены</div>`;
 
@@ -1144,13 +1154,13 @@
         String(u.tg_id || "").toLowerCase().includes(q)
       );
       document.getElementById("tab-leaderboard").innerHTML = lbUsers.map((u, i) => {
-        const nick = u.display_name || "User";
+        const nick = limitNick(u.display_name || "User");
         const sub = `ID: ${u.custom_id || u.tg_id || "—"} • ${u.points ?? 0} pts`;
         const country = u.country || "Ukraine";
         return `
           <div class="p-card" data-lb-idx="${i}">
             <div class="p-meta">
-              <div class="p-nick">#${i + 1} ${nick}</div>
+              <div class="p-nick">${nick}</div>
               <div class="p-name">${sub}</div>
               <div class="p-loc">
                 ${flagImgHtml(country)}
@@ -1254,7 +1264,7 @@
     document.getElementById("btn-save-profile").onclick = async () => {
       try {
         me = await api("/profile/update", "POST", {
-          display_name: document.getElementById("prof-name").value,
+          display_name: limitNick(document.getElementById("prof-name").value),
           country: document.getElementById("prof-country").value,
           bio: document.getElementById("prof-bio").value
         });
@@ -1282,7 +1292,7 @@
     };
 
     document.getElementById("btn-add-player").onclick = async () => {
-      try { await api("/admin/players", "POST", { nickname: document.getElementById("p-nick").value, country: document.getElementById("p-country").value, rating_20: Number(document.getElementById("p-rating").value || 1), kd: Number(document.getElementById("p-kd").value || 1), adr: Number(document.getElementById("p-adr").value || 70) }); loadOverview(); showToast("Игрок добавлен"); } catch (e) { showToast(e.message); }
+      try { await api("/admin/players", "POST", { nickname: limitNick(document.getElementById("p-nick").value), country: document.getElementById("p-country").value, rating_20: Number(document.getElementById("p-rating").value || 1), kd: Number(document.getElementById("p-kd").value || 1), adr: Number(document.getElementById("p-adr").value || 70) }); loadOverview(); showToast("Игрок добавлен"); } catch (e) { showToast(e.message); }
     };
     document.getElementById("btn-del-player").onclick = async () => {
       const q = document.getElementById("del-player-q").value.trim().toLowerCase();
