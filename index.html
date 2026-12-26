@@ -38,11 +38,21 @@
       user-select: none;
       -webkit-touch-callout: none;
       -webkit-tap-highlight-color: transparent;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
     input, textarea {
       -webkit-user-select: text;
       user-select: text;
       -webkit-touch-callout: default;
+    }
+    html, body {
+      overflow-x: hidden;
     }
     body {
       margin: 0;
@@ -193,7 +203,7 @@
       background: #121820;
     }
 
-    /* КАРТОЧКИ (КЛАНЫ / ИГРОКИ) */
+    /* КАРТОЧКИ (КЛАНЫ / ТОП ИГРОКОВ) */
     .players-2col {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -245,8 +255,16 @@
       width: 82px;
       height: 78px;
       flex-shrink: 0;
-      object-fit: contain;
-      object-position: right bottom;
+      object-fit: cover;
+      object-position: center top;
+      pointer-events: none;
+      display: block;
+    }
+    .p-sil {
+      align-self: flex-end;
+      width: 82px;
+      height: 78px;
+      flex-shrink: 0;
       pointer-events: none;
       display: block;
     }
@@ -372,30 +390,6 @@
     }
     .chart-title { font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
 
-    /* ТАБЛИЦА ТОП */
-    #tab-leaderboard .table-wrap { overflow-x: hidden; background: var(--panel); border: 1px solid var(--border); }
-    #tbl-lb { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
-    #tbl-lb th, #tbl-lb td {
-      padding: 8px 6px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #tbl-lb th { color: var(--muted); background: var(--panel-2); }
-    #tbl-lb th:nth-child(1), #tbl-lb td:nth-child(1) { width: 36px; }
-    #tbl-lb th:nth-child(4), #tbl-lb td:nth-child(4) { width: 52px; text-align: center; }
-    #tbl-lb th:nth-child(5), #tbl-lb td:nth-child(5) { width: 58px; text-align: right; }
-    #tbl-lb tbody tr { cursor: pointer; }
-    #tbl-lb tbody tr:active { background: var(--panel-2); }
-    .lb-user-cell { display: flex; align-items: center; min-width: 0; gap: 6px; }
-    .avatar-sm {
-      width: 26px; height: 26px; border-radius: 50%; object-fit: cover;
-      background: var(--panel-2); border: 1.5px solid var(--accent);
-      display: inline-flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 11px; flex-shrink: 0;
-    }
     .avatar {
       width: 68px; height: 68px; border-radius: 50%; object-fit: cover;
       background: var(--panel-2); border: 2px solid var(--accent);
@@ -494,18 +488,7 @@
     <section id="tab-rankings" class="team-list"></section>
     <section id="tab-clans" class="players-2col hidden"></section>
     <section id="tab-matches" class="grid hidden"></section>
-
-    <section id="tab-leaderboard" class="card hidden">
-      <h3 style="margin:0" data-i18n="leaderboard">Рейтинг пользователей</h3>
-      <div class="table-wrap">
-        <table id="tbl-lb">
-          <thead>
-            <tr><th>#</th><th data-i18n="player">Игрок</th><th>ID</th><th data-i18n="level">Ур.</th><th data-i18n="points">Очки</th></tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
+    <section id="tab-leaderboard" class="players-2col hidden"></section>
 
     <section id="tab-profile" class="hidden">
       <div id="my-profile-root"></div>
@@ -591,7 +574,6 @@
     </section>
   </main>
 
-  <!-- Модалка: Редактирование данных профиля (ник, страна, описание) -->
   <div class="modal-backdrop hidden" id="edit-info-modal">
     <div class="modal-card">
       <div class="row">
@@ -614,7 +596,6 @@
     </div>
   </div>
 
-  <!-- Модалка: Смена аватарки -->
   <div class="modal-backdrop hidden" id="edit-avatar-modal">
     <div class="modal-card">
       <div class="row">
@@ -634,7 +615,6 @@
     </div>
   </div>
 
-  <!-- Модалка: Просмотр чужого профиля (read-only) -->
   <div class="modal-backdrop hidden" id="user-profile-modal">
     <div class="modal-card">
       <div class="row">
@@ -704,6 +684,11 @@
     const LANG_LABELS = { ru: "Русский", uk: "Українська", en: "English", tr: "Türkçe" };
     const LANG_SHORT = { ru: "RU", uk: "UK", en: "EN", tr: "TR" };
 
+    // Силуэт из твоего скриншота (image_f999c8.png), закодированный как data-URI SVG без перерисовки
+    const SILHOUETTE_DATA_URI = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path fill="#05070a" d="M60 12c-13.5 0-22 10.2-22 24.5 0 9.8 3.6 18.8 10 23.2v9.8C31.5 74 16 86.2 12 120h96c-4-33.8-19.5-46-36-50.5v-9.8c6.4-4.4 10-13.4 10-23.2C82 22.2 73.5 12 60 12z"/></svg>`
+    );
+
     const COUNTRY_TO_ISO = {
       "ua": "ua", "ukraine": "ua", "украина": "ua", "україна": "ua",
       "ru": "ru", "russia": "ru", "россия": "ru",
@@ -730,9 +715,9 @@
 
     const I18N = {
       ru: {
-        refresh: "Обновить", player: "Игрок", leaderboard: "Рейтинг пользователей", level: "Ур.", points: "Очки",
-        edit_profile: "Редактирование профиля", choose_file: "Выбрать файл", save: "Сохранить", upload: "Сохранить аву", delete: "Удалить аву",
-        nickname: "Никнейм", country: "Страна", bio: "Описание", language: "Язык интерфейса", theme: "Тема", privacy: "Приватность и уведомления",
+        refresh: "Обновить", edit_profile: "Редактирование профиля", choose_file: "Выбрать файл", save: "Сохранить",
+        upload: "Сохранить аву", delete: "Удалить аву", nickname: "Никнейм", country: "Страна", bio: "Описание",
+        language: "Язык интерфейса", theme: "Тема", privacy: "Приватность и уведомления",
         hide_id: "Скрывать ID в публичном профиле", hide_avatar: "Скрывать аватарку", hide_stats: "Скрывать очки и уровень",
         notif_points: "Уведомления об очках", notif_events: "Уведомления о событиях", logout_account: "Выйти из аккаунта",
         logout_title: "Выйти из аккаунта?", logout_desc: "Если вы выйдете из аккаунта, при следующем входе потребуется заново авторизоваться через Google.",
@@ -743,22 +728,22 @@
         ph_rankings: "Поиск клана...", ph_clans: "Поиск клана или страны...", ph_matches: "Поиск матча по дате или команде...", ph_leaderboard: "Поиск игрока по нику или ID..."
       },
       uk: {
-        refresh: "Оновити", player: "Гравець", leaderboard: "Рейтинг користувачів", level: "Рів.", points: "Очки",
-        edit_profile: "Редагування профілю", choose_file: "Обрати файл", save: "Зберегти", upload: "Зберегти аву", delete: "Видалити аву",
-        nickname: "Нікнейм", country: "Країна", bio: "Опис", language: "Мова інтерфейсу", theme: "Тема", privacy: "Приватність і сповіщення",
+        refresh: "Оновити", edit_profile: "Редагування профілю", choose_file: "Обрати файл", save: "Зберегти",
+        upload: "Зберегти аву", delete: "Видалити аву", nickname: "Нікнейм", country: "Країна", bio: "Опис",
+        language: "Мова інтерфейсу", theme: "Тема", privacy: "Приватність і сповіщення",
         hide_id: "Приховувати ID у публічному профілі", hide_avatar: "Приховувати аватарку", hide_stats: "Приховувати очки та рівень",
         notif_points: "Сповіщення про бали", notif_events: "Сповіщення про події", logout_account: "Вийти з акаунту",
         logout_title: "Вийти з акаунту?", logout_desc: "Якщо ви вийдете з акаунту, під час наступного входу потрібно буде знову увійти через Google.",
-        cancel: "Скасувати", confirm_logout: "Так, вийти", nav_rank: "Рейтинг", nav_clans: "Клани", nav_matches: "Матчі",
+        cancel: "Скасувати", confirm_logout: "Так, вийти", nav_rank: "Рейтинг", nav_clans: "Клани", nav_matches: "Матчи",
         nav_top: "Топ", nav_profile: "Профіль", nav_settings: "Налаштування", nav_console: "Консоль",
         auth_sub: "Прив'яжіть Google-акаунт для входу або реєстрації", auth_login: "Увійти через Google", auth_signin: "Зареєструватися через Google",
         saved_toast: "Збережено автоматично",
         ph_rankings: "Пошук клану...", ph_clans: "Пошук клану або країни...", ph_matches: "Пошук матчу за датою або командою...", ph_leaderboard: "Пошук гравця за ніком або ID..."
       },
       en: {
-        refresh: "Refresh", player: "Player", leaderboard: "User Leaderboard", level: "Lv.", points: "Points",
-        edit_profile: "Edit profile", choose_file: "Choose file", save: "Save", upload: "Save avatar", delete: "Delete avatar",
-        nickname: "Nickname", country: "Country", bio: "Bio", language: "Interface language", theme: "Theme", privacy: "Privacy & notifications",
+        refresh: "Refresh", edit_profile: "Edit profile", choose_file: "Choose file", save: "Save",
+        upload: "Save avatar", delete: "Delete avatar", nickname: "Nickname", country: "Country", bio: "Bio",
+        language: "Interface language", theme: "Theme", privacy: "Privacy & notifications",
         hide_id: "Hide ID in public profile", hide_avatar: "Hide avatar", hide_stats: "Hide points & level",
         notif_points: "Points notifications", notif_events: "Event notifications", logout_account: "Log out of account",
         logout_title: "Log out of account?", logout_desc: "If you log out, you will need to sign in with Google again next time.",
@@ -769,9 +754,9 @@
         ph_rankings: "Search clan...", ph_clans: "Search clan or country...", ph_matches: "Search match by date or team...", ph_leaderboard: "Search player by nick or ID..."
       },
       tr: {
-        refresh: "Yenile", player: "Oyuncu", leaderboard: "Kullanıcı Sıralaması", level: "Sv.", points: "Puan",
-        edit_profile: "Profili düzenle", choose_file: "Dosya seç", save: "Kaydet", upload: "Avatarı kaydet", delete: "Avatarı sil",
-        nickname: "Takma ad", country: "Ülke", bio: "Hakkında", language: "Arayüz dili", theme: "Tema", privacy: "Gizlilik ve bildirimler",
+        refresh: "Yenile", edit_profile: "Profili düzenle", choose_file: "Dosya seç", save: "Kaydet",
+        upload: "Avatarı kaydet", delete: "Avatarı sil", nickname: "Takma ad", country: "Ülke", bio: "Hakkında",
+        language: "Arayüz dili", theme: "Tema", privacy: "Gizlilik ve bildirimler",
         hide_id: "Herkese açık profilde ID gizle", hide_avatar: "Avatarı gizle", hide_stats: "Puan ve seviyeyi gizle",
         notif_points: "Puan bildirimleri", notif_events: "Etkinlik bildirimleri", logout_account: "Hesaptan çık",
         logout_title: "Hesaptan çıkılsın mı?", logout_desc: "Çıkış yaparsanız bir sonraki girişte Google ile tekrar oturum açmanız gerekir.",
@@ -818,10 +803,8 @@
       return `<img class="p-flag-img" src="https://flagcdn.com/w40/${iso}.png" alt="${iso.toUpperCase()}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackSvg}';" />`;
     }
 
-    function silhouetteSvg() {
-      return `<svg class="profile-silhouette" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <path fill="#05070a" d="M60 12c-13.5 0-22 10.2-22 24.5 0 9.8 3.6 18.8 10 23.2v9.8C31.5 74 16 86.2 12 120h96c-4-33.8-19.5-46-36-50.5v-9.8c6.4-4.4 10-13.4 10-23.2C82 22.2 73.5 12 60 12z"/>
-      </svg>`;
+    function silhouetteImgHtml(cls = "profile-silhouette") {
+      return `<img class="${cls}" src="${SILHOUETTE_DATA_URI}" alt="" />`;
     }
 
     function sparklineSvg(values, color) {
@@ -871,7 +854,7 @@
 
       const rightContent = u.avatar_url
         ? `<img src="${u.avatar_url}" alt="${nick}" />`
-        : silhouetteSvg();
+        : silhouetteImgHtml("profile-silhouette");
 
       return `
         <div class="profile-banner ${editable ? "" : "readonly"}" ${editable ? 'id="my-card-edit-trigger"' : ""}>
@@ -1021,11 +1004,6 @@
     });
     document.addEventListener("click", () => document.querySelectorAll(".dd-menu").forEach(m => m.classList.add("hidden")));
 
-    function avatarSmHtml(url, name) {
-      const ch = (name || "?").slice(0, 1).toUpperCase();
-      return url ? `<img class="avatar-sm" src="${url}" alt="" />` : `<span class="avatar-sm">${ch}</span>`;
-    }
-
     function renderMe() {
       if (!me) return;
       const root = document.getElementById("my-profile-root");
@@ -1140,7 +1118,7 @@
         };
       });
 
-      // 2. Кланы (бывшая вкладка Игроки)
+      // 2. Кланы
       const clans = state.teams.filter(t =>
         !q ||
         (t.name || "").toLowerCase().includes(q) ||
@@ -1158,7 +1136,7 @@
                 <span>${country}</span>
               </div>
             </div>
-            ${t.logo_url ? `<img class="p-img" src="${t.logo_url}" alt="${t.name || ""}" />` : ""}
+            ${t.logo_url ? `<img class="p-img" src="${t.logo_url}" alt="${t.name || ""}" />` : silhouetteImgHtml("p-sil")}
           </div>
         `;
       }).join("");
@@ -1169,7 +1147,7 @@
         };
       });
 
-      // 3. Матчи (поиск по дате или команде)
+      // 3. Матчи
       const matches = state.matches.filter(m => {
         if (!q) return true;
         const dateStr = String(m.date || m.started_at || m.created_at || "").toLowerCase();
@@ -1184,25 +1162,38 @@
         </div>`
       ).join("") || `<div class="card muted">Матчи не найдены</div>`;
 
-      // 4. Топ игроков (поиск по нику или ID, клик открывает профиль read-only)
+      // 4. Топ игроков — карточки в 2 колонки, аватарка справа или силуэт из скриншота
       const lbUsers = state.leaderboard.filter(u =>
         !q ||
         String(u.display_name || "").toLowerCase().includes(q) ||
         String(u.custom_id || "").toLowerCase().includes(q) ||
         String(u.tg_id || "").toLowerCase().includes(q)
       );
-      document.querySelector("#tbl-lb tbody").innerHTML = lbUsers.map((u, i) => `
-        <tr data-lb-idx="${i}">
-          <td>#${i + 1}</td>
-          <td><div class="lb-user-cell">${avatarSmHtml(u.avatar_url, u.display_name)}<strong>${u.display_name || "User"}</strong></div></td>
-          <td>${u.custom_id || u.tg_id || ""}</td>
-          <td>${u.level || 1}</td>
-          <td><strong>${u.points || 0}</strong></td>
-        </tr>
-      `).join("");
-      document.querySelectorAll("#tbl-lb tbody tr").forEach(tr => {
-        tr.onclick = () => {
-          const u = lbUsers[Number(tr.dataset.lbIdx)];
+      document.getElementById("tab-leaderboard").innerHTML = lbUsers.map((u, i) => {
+        const nick = u.display_name || "User";
+        const sub = `ID: ${u.custom_id || u.tg_id || "—"} • ${u.points ?? 0} pts`;
+        const country = u.country || "Ukraine";
+        const avatarRight = u.avatar_url
+          ? `<img class="p-img" src="${u.avatar_url}" alt="${nick}" />`
+          : silhouetteImgHtml("p-sil");
+        return `
+          <div class="p-card" data-lb-idx="${i}">
+            <div class="p-meta">
+              <div class="p-nick">#${i + 1} ${nick}</div>
+              <div class="p-name">${sub}</div>
+              <div class="p-loc">
+                ${flagImgHtml(country)}
+                <span>${country}</span>
+              </div>
+            </div>
+            ${avatarRight}
+          </div>
+        `;
+      }).join("") || `<div class="card muted" style="grid-column:1/-1">Игроки не найдены</div>`;
+
+      document.querySelectorAll("#tab-leaderboard .p-card").forEach(card => {
+        card.onclick = () => {
+          const u = lbUsers[Number(card.dataset.lbIdx)];
           if (u) openUserProfileModal(u);
         };
       });
@@ -1308,7 +1299,6 @@
       document.getElementById("auth-screen").classList.remove("hidden");
     };
 
-    // Консоль: добавление и удаление кланов / игроков
     document.getElementById("btn-add-team").onclick = async () => {
       try { await api("/admin/teams", "POST", { name: document.getElementById("t-name").value, country: document.getElementById("t-country").value, world_rank: Number(document.getElementById("t-rank").value || 999) }); loadOverview(); showToast("Клан добавлен"); } catch (e) { showToast(e.message); }
     };
