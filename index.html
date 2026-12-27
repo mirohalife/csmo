@@ -48,7 +48,7 @@
       user-select: none;
       -webkit-touch-callout: none;
     }
-    input, textarea, [data-copy] {
+    input, textarea, select, [data-copy] {
       -webkit-user-select: text;
       user-select: text;
       -webkit-touch-callout: default;
@@ -90,13 +90,13 @@
       background: var(--panel); padding: 7px 8px; border: 1px solid var(--border);
     }
     .field-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, textarea, button.action {
+    input, textarea, select, button.action {
       width: 100%; background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
       padding: 8px 10px; font-size: 12px;
       transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease;
     }
     textarea { resize: none; }
-    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
     button.action { background: var(--accent); border-color: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
     button.action:active, button.ghost:active { transform: scale(0.98); }
     button.ghost {
@@ -285,7 +285,7 @@
       align-items: stretch;
       background: #1e2833;
       border: 1px solid #2d3b4b;
-      min-height: 82px;
+      min-height: 92px;
       overflow: hidden;
       cursor: pointer;
     }
@@ -293,11 +293,11 @@
     .profile-banner-left {
       flex: 1 1 auto;
       min-width: 0;
-      padding: 8px 8px 8px 11px;
+      padding: 8px 10px 8px 11px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       z-index: 1;
     }
     .profile-banner-nick {
@@ -312,12 +312,16 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .profile-banner-sub {
+    .profile-banner-bio {
       font-size: 11px;
-      color: #8b99a8;
-      white-space: nowrap;
+      line-height: 1.28;
+      color: #9fb0c2;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
     .profile-banner-ids {
       font-size: 10.5px;
@@ -336,7 +340,7 @@
     }
     .copy-id:hover { color: #fff; }
     .profile-banner-right {
-      width: 84px;
+      width: 88px;
       align-self: stretch;
       flex-shrink: 0;
       display: flex;
@@ -352,6 +356,45 @@
       height: 100%;
       object-fit: cover;
       object-position: center top;
+      display: block;
+    }
+
+    /* МЕДАЛИ */
+    .medals-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+    .medals-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+    .medals-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .medal-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 7px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .medal-chip img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
       display: block;
     }
 
@@ -597,6 +640,22 @@
         <label class="check-row"><input type="checkbox" id="ban-confirm" /> Confirm perm</label>
         <button class="danger-full" id="btn-ban">Забанить</button>
         <button class="ok-full" id="btn-unban">Разбанить</button>
+
+        <div style="height:1px;background:var(--border);margin:3px 0"></div>
+        <h3 style="margin:0;font-size:13px">Медали</h3>
+        <input id="medal-target" type="text" placeholder="@username или TG ID" />
+        <select id="medal-code">
+          <option value="silver">Silver Star</option>
+          <option value="green">Emerald Star</option>
+          <option value="blue">Cobalt Star</option>
+          <option value="indigo">Royal Star</option>
+          <option value="purple">Top Month</option>
+          <option value="red">Champion / Top Year</option>
+        </select>
+        <div class="row">
+          <button class="action" style="flex:1" id="btn-grant-medal">Выдать медаль</button>
+          <button class="ghost" style="flex:1" id="btn-revoke-medal">Снять медаль</button>
+        </div>
       </div>
     </section>
   </main>
@@ -617,7 +676,7 @@
       </div>
       <div>
         <span class="field-label" data-i18n="bio">Описание</span>
-        <textarea id="prof-bio" rows="3" placeholder="О себе"></textarea>
+        <textarea id="prof-bio" rows="3" maxlength="90" placeholder="О себе (до 90 символов)"></textarea>
       </div>
       <button class="action" id="btn-save-profile" data-i18n="save">Сохранить</button>
     </div>
@@ -643,7 +702,7 @@
   </div>
 
   <div class="modal-backdrop hidden" id="user-preview-modal">
-    <div class="modal-card" style="max-width: 400px;">
+    <div class="modal-card" style="max-width: 440px;">
       <div class="row">
         <strong id="pv-title">Статистика игрока</strong>
         <button class="ghost" id="btn-close-user-preview">✕</button>
@@ -721,8 +780,18 @@
     const API_BASE = "https://champion-darkroom-ducky.ngrok-free.dev";
     const DEFAULT_AVATAR_URL = "./silhouette.png";
     const NICK_LIMIT = 16;
+    const BIO_LIMIT = 90;
     const LANG_LABELS = { ru: "Русский", uk: "Українська", en: "English", tr: "Türkçe" };
     const LANG_SHORT = { ru: "RU", uk: "UK", en: "EN", tr: "TR" };
+
+    const MEDALS = {
+      silver: { label: "Silver Star", src: "./medals/silver.png" },
+      green:  { label: "Emerald Star", src: "./medals/green.png" },
+      blue:   { label: "Cobalt Star", src: "./medals/blue.png" },
+      indigo: { label: "Royal Star", src: "./medals/indigo.png" },
+      purple: { label: "Top Month", src: "./medals/purple.png" },
+      red:    { label: "Champion / Top Year", src: "./medals/red.png" }
+    };
 
     const COUNTRY_TO_ISO = {
       "ua": "ua", "ukraine": "ua", "украина": "ua", "україна": "ua",
@@ -830,6 +899,12 @@
       return s.length > max ? s.slice(0, max) + "…" : s;
     }
 
+    function limitBio(raw, max = BIO_LIMIT) {
+      const s = String(raw || "").replace(/\s+/g, " ").trim();
+      if (!s) return "Игрок CSMO";
+      return s.length > max ? s.slice(0, max) + "…" : s;
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg; el.classList.remove("hidden");
@@ -884,6 +959,33 @@
       const isOwner = u?.role === "owner";
       if (isOwner) return "00000001";
       return String(u?.custom_id || u?.tg_id || u?.id || "00000002");
+    }
+
+    function normalizeMedals(u) {
+      const raw = u?.medals ?? u?.badges ?? [];
+      if (!Array.isArray(raw)) return [];
+      return raw
+        .map(m => typeof m === "string" ? m : (m?.code || m?.id || m?.type || ""))
+        .map(s => String(s).trim().toLowerCase())
+        .filter(k => MEDALS[k]);
+    }
+
+    function renderMedalsHtml(u) {
+      const list = normalizeMedals(u);
+      if (!list.length) {
+        return `<div class="medals-box"><div class="medals-title">Медали</div><div class="muted">Пока нет наград</div></div>`;
+      }
+      return `
+        <div class="medals-box">
+          <div class="medals-title">Медали (${list.length})</div>
+          <div class="medals-row">
+            ${list.map(code => {
+              const m = MEDALS[code];
+              return `<span class="medal-chip" title="${m.label}"><img src="${m.src}" alt="${m.label}" /><span>${m.label}</span></span>`;
+            }).join("")}
+          </div>
+        </div>
+      `;
     }
 
     function metricMeta(val, goodMin, okayMin, invert = false) {
@@ -962,9 +1064,9 @@
     }
 
     function renderProfileCardHtml(u, options = {}) {
-      const { editable = false } = options;
+      const { editable = false, includeStats = true } = options;
       const nick = limitNick(u.display_name || u.nickname || "Player");
-      const sub = u.bio || u.real_name || "Игрок CSMO";
+      const bio = limitBio(u.bio || u.real_name || "Игрок CSMO");
       const country = u.country || "Ukraine";
       const gameId = getUserId(u);
       const handle = u.username ? `@${String(u.username).replace(/^@/, "")}` : "";
@@ -976,7 +1078,7 @@
               <span>${nick}</span>
               ${u.role ? `<span class="badge">${u.role}</span>` : ""}
             </div>
-            <div class="profile-banner-sub">${sub}</div>
+            <div class="profile-banner-bio">${bio}</div>
             <div class="p-loc">
               ${flagImgHtml(country)}
               <span>${country}</span>
@@ -993,7 +1095,7 @@
           </div>
         </div>
 
-        ${renderRating30Html(u)}
+        ${includeStats ? renderMedalsHtml(u) + renderRating30Html(u) : ""}
       `;
     }
 
@@ -1128,7 +1230,7 @@
     function renderMe() {
       if (!me) return;
       const root = document.getElementById("my-profile-root");
-      root.innerHTML = renderProfileCardHtml(me, { editable: true });
+      root.innerHTML = renderProfileCardHtml(me, { editable: true, includeStats: true });
       bindCopyHandlers(root);
 
       document.getElementById("my-avatar-edit-trigger")?.addEventListener("click", (e) => {
@@ -1138,7 +1240,7 @@
       document.getElementById("my-card-edit-trigger")?.addEventListener("click", () => {
         document.getElementById("prof-name").value = limitNick(me.display_name || "");
         document.getElementById("prof-country").value = me.country || "";
-        document.getElementById("prof-bio").value = me.bio || "";
+        document.getElementById("prof-bio").value = limitBio(me.bio || "");
         document.getElementById("edit-info-modal").classList.remove("hidden");
       });
 
@@ -1156,7 +1258,9 @@
     function openUserPreviewModal(u) {
       previewUser = u;
       document.getElementById("pv-title").textContent = limitNick(u.display_name || u.nickname || "Player");
-      document.getElementById("user-preview-root").innerHTML = renderRating30Html(u);
+      const root = document.getElementById("user-preview-root");
+      root.innerHTML = renderProfileCardHtml(u, { editable: false, includeStats: true });
+      bindCopyHandlers(root);
       document.getElementById("user-preview-modal").classList.remove("hidden");
     }
 
@@ -1173,7 +1277,7 @@
       currentViewedUser = u;
       document.getElementById("view-profile-title").textContent = limitNick(u.display_name || u.nickname || "Профиль игрока");
       const root = document.getElementById("view-profile-root");
-      root.innerHTML = renderProfileCardHtml(u, { editable: false });
+      root.innerHTML = renderProfileCardHtml(u, { editable: false, includeStats: true });
       bindCopyHandlers(root);
       document.getElementById("user-profile-modal").classList.remove("hidden");
     }
@@ -1409,7 +1513,7 @@
         me = await api("/profile/update", "POST", {
           display_name: limitNick(document.getElementById("prof-name").value),
           country: document.getElementById("prof-country").value,
-          bio: document.getElementById("prof-bio").value
+          bio: limitBio(document.getElementById("prof-bio").value)
         });
         renderMe(); await loadOverview(); document.getElementById("edit-info-modal").classList.add("hidden"); showToast(I18N[lang].saved_toast);
       } catch (e) { showToast(e.message); }
@@ -1493,6 +1597,40 @@
           showToast("Unbanned");
         } catch (e2) { showToast(e2.message); }
       }
+    };
+
+    document.getElementById("btn-grant-medal").onclick = async () => {
+      const raw = document.getElementById("medal-target").value.trim();
+      const code = document.getElementById("medal-code").value;
+      const t = resolveTarget(raw);
+      if (!t.tg_id && !t.username) return showToast("Введите @username или TG ID");
+      try {
+        await api("/dev/medals/grant", "POST", {
+          target_tg_id: t.tg_id,
+          target_username: t.username,
+          medal: code
+        });
+        await loadOverview();
+        await loadMe();
+        showToast(`Медаль выдана: ${MEDALS[code].label}`);
+      } catch (e) { showToast(e.message); }
+    };
+
+    document.getElementById("btn-revoke-medal").onclick = async () => {
+      const raw = document.getElementById("medal-target").value.trim();
+      const code = document.getElementById("medal-code").value;
+      const t = resolveTarget(raw);
+      if (!t.tg_id && !t.username) return showToast("Введите @username или TG ID");
+      try {
+        await api("/dev/medals/revoke", "POST", {
+          target_tg_id: t.tg_id,
+          target_username: t.username,
+          medal: code
+        });
+        await loadOverview();
+        await loadMe();
+        showToast(`Медаль снята: ${MEDALS[code].label}`);
+      } catch (e) { showToast(e.message); }
     };
 
     document.getElementById("btn-reload").onclick = async () => { await loadOverview(); await loadMe(); showToast("OK"); };
