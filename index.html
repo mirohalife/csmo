@@ -355,49 +355,6 @@
       display: block;
     }
 
-    /* ВКЛАДКИ СТАТИСТИКИ */
-    .stat-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .stat-tab-btn {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .stat-tab-btn.active {
-      background: var(--panel-2);
-      color: var(--text);
-      border-color: var(--accent);
-    }
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .stat-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 8px 6px;
-      text-align: center;
-    }
-    .stat-val { font-size: 14px; font-weight: 700; color: var(--text); }
-    .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
-    .chart-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 9px;
-      margin-top: 6px;
-    }
-    .chart-title { font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-
     .avatar {
       width: 64px; height: 64px; border-radius: 50%; object-fit: cover;
       background: var(--panel-2); border: 2px solid var(--accent);
@@ -802,7 +759,7 @@
         cancel: "Отмена", confirm_logout: "Да, выйти", nav_rank: "Рейтинг", nav_clans: "Кланы", nav_matches: "Матчи",
         nav_top: "Топ", nav_profile: "Профиль", nav_settings: "Настройки", nav_console: "Консоль",
         auth_sub: "Привяжите Google-аккаунт для входа или регистрации", auth_login: "Войти через Google", auth_signin: "Зарегистрироваться через Google",
-        saved_toast: "Сохранено автоматически", copied_toast: "ID скопирован",
+        saved_toast: "Сохранено автоматически", copied_toast: "Скопировано",
         ph_rankings: "Поиск клана...", ph_clans: "Поиск клана или страны...", ph_matches: "Поиск матча по дате или команде...", ph_leaderboard: "Поиск игрока по нику, @юзу или ID..."
       },
       uk: {
@@ -815,7 +772,7 @@
         cancel: "Скасувати", confirm_logout: "Так, вийти", nav_rank: "Рейтинг", nav_clans: "Клани", nav_matches: "Матчи",
         nav_top: "Топ", nav_profile: "Профіль", nav_settings: "Налаштування", nav_console: "Консоль",
         auth_sub: "Прив'яжіть Google-акаунт для входу або реєстрації", auth_login: "Увійти через Google", auth_signin: "Зареєструватися через Google",
-        saved_toast: "Збережено автоматично", copied_toast: "ID скопійовано",
+        saved_toast: "Збережено автоматично", copied_toast: "Скопійовано",
         ph_rankings: "Пошук клану...", ph_clans: "Пошук клану або країни...", ph_matches: "Пошук матчу за датою або командою...", ph_leaderboard: "Пошук гравця за ніком, @юзом або ID..."
       },
       en: {
@@ -828,7 +785,7 @@
         cancel: "Cancel", confirm_logout: "Yes, log out", nav_rank: "Rankings", nav_clans: "Clans", nav_matches: "Matches",
         nav_top: "Top", nav_profile: "Profile", nav_settings: "Settings", nav_console: "Console",
         auth_sub: "Link your Google account to Sign in or Log in", auth_login: "Log in with Google", auth_signin: "Sign in with Google",
-        saved_toast: "Saved automatically", copied_toast: "ID copied",
+        saved_toast: "Saved automatically", copied_toast: "Copied",
         ph_rankings: "Search clan...", ph_clans: "Search clan or country...", ph_matches: "Search match by date or team...", ph_leaderboard: "Search player by nick, @handle or ID..."
       },
       tr: {
@@ -841,7 +798,7 @@
         cancel: "İptal", confirm_logout: "Evet, çık", nav_rank: "Sıralama", nav_clans: "Klanlar", nav_matches: "Maçlar",
         nav_top: "Liderler", nav_profile: "Profil", nav_settings: "Ayarlar", nav_console: "Konsol",
         auth_sub: "Giriş veya kayıt için Google hesabınızı bağlayın", auth_login: "Google ile giriş yap", auth_signin: "Google ile kaydol",
-        saved_toast: "Otomatik kaydedildi", copied_toast: "ID kopyalandı",
+        saved_toast: "Otomatik kaydedildi", copied_toast: "Kopyalandı",
         ph_rankings: "Klan ara...", ph_clans: "Klan veya ülke ara...", ph_matches: "Tarih veya takıma göre maç ara...", ph_leaderboard: "Oyuncu, @kullanıcı veya ID ara..."
       }
     };
@@ -857,8 +814,6 @@
     let me = null;
     let avatarDataUrl = null;
     let toastTimer = null;
-    let myStatTab = "overview";
-    let viewStatTab = "overview";
     let previewUser = null;
     let currentViewedUser = null;
     let state = { teams: [], players: [], matches: [], leaderboard: [] };
@@ -917,40 +872,12 @@
       return `${url}${sep}v=${Date.now()}`;
     }
 
-    function sparklineSvg(values, color) {
-      const w = 300, h = 68, pad = 6;
-      const min = Math.min(...values), max = Math.max(...values);
-      const span = max - min || 1;
-      const pts = values.map((v, i) => {
-        const x = pad + (i * (w - pad * 2)) / Math.max(values.length - 1, 1);
-        const y = h - pad - ((v - min) / span) * (h - pad * 2);
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
-      }).join(" ");
-      return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none">
-        <line x1="0" y1="${h - pad}" x2="${w}" y2="${h - pad}" stroke="#2c3b4d" stroke-width="1"/>
-        <polyline fill="none" stroke="${color}" stroke-width="2.2" points="${pts}"/>
-        ${values.map((v, i) => {
-          const x = pad + (i * (w - pad * 2)) / Math.max(values.length - 1, 1);
-          const y = h - pad - ((v - min) / span) * (h - pad * 2);
-          return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8" fill="${color}"/>`;
-        }).join("")}
-      </svg>`;
-    }
-
     function getUserStats(u) {
       const pts = Number(u?.points ?? 0);
       const lvl = Number(u?.level ?? 1);
       const rating = Number(u?.rating_20 ?? (1.02 + (lvl * 0.04) + Math.min(pts, 5000) / 15000)).toFixed(2);
-      const kd = Number(u?.kd ?? (1.0 + (lvl * 0.03) + Math.min(pts, 5000) / 20000)).toFixed(2);
       const adr = Number(u?.adr ?? (72 + lvl * 1.8)).toFixed(1);
-      const hs = Number(u?.hs ?? Math.min(72, 41 + (lvl % 12) * 2)).toFixed(0);
-      const wr = Number(u?.winrate ?? Math.min(82, 48 + (lvl % 10) * 3)).toFixed(0);
-      const matches = Number(u?.matches ?? Math.max(12, lvl * 7));
-      const rBase = Number(rating);
-      const kdBase = Number(kd);
-      const rHist = u?.rating_history || [rBase - 0.14, rBase - 0.05, rBase + 0.08, rBase - 0.02, rBase + 0.11, rBase].map(x => Number(x.toFixed(2)));
-      const kdHist = u?.kd_history || [kdBase - 0.18, kdBase + 0.04, kdBase - 0.09, kdBase + 0.12, kdBase + 0.05, kdBase].map(x => Number(x.toFixed(2)));
-      return { rating, kd, adr, hs, wr, matches, rHist, kdHist };
+      return { rating, adr };
     }
 
     function getUserId(u) {
@@ -959,14 +886,88 @@
       return String(u?.custom_id || u?.tg_id || u?.id || "00000002");
     }
 
+    function metricMeta(val, goodMin, okayMin, invert = false) {
+      const v = Number(val);
+      let cls = "pv-poor", label = "POOR", color = "#dc3545", pct = 30;
+      const isGood = invert ? v <= goodMin : v >= goodMin;
+      const isOkay = invert ? v <= okayMin : v >= okayMin;
+      if (isGood) { cls = "pv-good"; label = "GOOD"; color = "#25b865"; pct = 82; }
+      else if (isOkay) { cls = "pv-okay"; label = "OKAY"; color = "#e0a800"; pct = 56; }
+      return { cls, label, color, pct };
+    }
+
+    function renderRating30Html(u) {
+      const st = getUserStats(u);
+      const r3 = Number(u.rating_30 ?? st.rating);
+      const tRating = Number(u.t_rating ?? (r3 + 0.03)).toFixed(2);
+      const ctRating = Number(u.ct_rating ?? (r3 - 0.04)).toFixed(2);
+      const rMeta = metricMeta(r3, 1.05, 0.90);
+
+      const swing = Number(u.round_swing ?? 1.00);
+      const dpr = Number(u.dpr ?? 0.64);
+      const kast = Number(u.kast ?? 74.7);
+      const multi = Number(u.multi_kill ?? 17.6);
+      const adr = Number(st.adr ?? 77.4);
+      const kpr = Number(u.kpr ?? 0.72);
+
+      const arcLen = 157;
+      const arcFill = Math.max(0.1, Math.min(1, r3 / 1.5)) * arcLen;
+
+      const items = [
+        { val: (swing >= 0 ? "+" : "") + swing.toFixed(2), unit: "%", lbl: "ROUND SWING", m: metricMeta(swing, 0.5, -0.5) },
+        { val: dpr.toFixed(2), unit: "", lbl: "DPR", m: metricMeta(dpr, 0.68, 0.78, true) },
+        { val: kast.toFixed(1), unit: "%", lbl: "KAST", m: metricMeta(kast, 72, 65) },
+        { val: multi.toFixed(1), unit: "%", lbl: "MULTI-KILL", m: metricMeta(multi, 19, 14) },
+        { val: adr.toFixed(1), unit: "", lbl: "ADR", m: metricMeta(adr, 80, 68) },
+        { val: kpr.toFixed(2), unit: "", lbl: "KPR", m: metricMeta(kpr, 0.70, 0.60) }
+      ];
+
+      return `
+        <div class="pv-top" style="margin-top:8px;">
+          <div class="pv-side">
+            <div class="pv-side-val t">${tRating}</div>
+            <div class="pv-side-lbl">T RATING</div>
+          </div>
+          <div class="pv-arc-wrap">
+            <svg viewBox="0 0 120 70" width="128" height="74">
+              <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#3b4958" stroke-width="6" stroke-linecap="round"/>
+              <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="${rMeta.color}" stroke-width="6" stroke-linecap="round"
+                    stroke-dasharray="${arcFill.toFixed(1)} ${arcLen}"/>
+            </svg>
+            <div class="pv-arc-center">
+              <div class="pv-arc-badge ${rMeta.cls}">${rMeta.label}</div>
+              <div class="pv-arc-val">${r3.toFixed(2)}</div>
+              <div class="pv-arc-lbl">RATING 3.0</div>
+            </div>
+          </div>
+          <div class="pv-side">
+            <div class="pv-side-val ct">${ctRating}</div>
+            <div class="pv-side-lbl">CT RATING</div>
+          </div>
+        </div>
+
+        <div class="pv-grid">
+          ${items.map(it => `
+            <div class="pv-stat">
+              <div class="pv-stat-val">${it.val}${it.unit ? `<small>${it.unit}</small>` : ""}</div>
+              <div class="pv-stat-lbl">${it.lbl}</div>
+              <div class="pv-bar">
+                <div class="pv-bar-fill" style="width:${it.m.pct}%;background:${it.m.color}"></div>
+              </div>
+              <div class="pv-stat-tag ${it.m.cls}">${it.m.label}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
     function renderProfileCardHtml(u, options = {}) {
-      const { editable = false, tabKey = "overview", prefix = "my" } = options;
+      const { editable = false } = options;
       const nick = limitNick(u.display_name || u.nickname || "Player");
       const sub = u.bio || u.real_name || "Игрок CSMO";
       const country = u.country || "Ukraine";
       const gameId = getUserId(u);
       const handle = u.username ? `@${String(u.username).replace(/^@/, "")}` : "";
-      const st = getUserStats(u);
 
       return `
         <div class="profile-banner ${editable ? "" : "readonly"}" ${editable ? 'id="my-card-edit-trigger"' : ""}>
@@ -974,7 +975,6 @@
             <div class="profile-banner-nick">
               <span>${nick}</span>
               ${u.role ? `<span class="badge">${u.role}</span>` : ""}
-              ${handle ? `<span class="muted">${handle}</span>` : ""}
             </div>
             <div class="profile-banner-sub">${sub}</div>
             <div class="p-loc">
@@ -984,6 +984,7 @@
             <div class="profile-banner-ids">
               <span>ID:</span>
               <span class="copy-id" data-copy="${gameId}" title="Нажмите, чтобы скопировать">${gameId}</span>
+              ${handle ? `<span>•</span><span class="copy-id" data-copy="${handle}" title="Нажмите, чтобы скопировать">${handle}</span>` : ""}
               <span>• Lv.${u.level ?? 1} • Pts: ${u.points ?? 0}</span>
             </div>
           </div>
@@ -992,30 +993,7 @@
           </div>
         </div>
 
-        <div class="stat-tabs">
-          <button type="button" class="stat-tab-btn ${tabKey === "overview" ? "active" : ""}" data-${prefix}-stab="overview">Обзор</button>
-          <button type="button" class="stat-tab-btn ${tabKey === "charts" ? "active" : ""}" data-${prefix}-stab="charts">Графики</button>
-        </div>
-
-        ${tabKey === "overview" ? `
-          <div class="stat-grid">
-            <div class="stat-box"><div class="stat-val">${st.rating}</div><div class="stat-lbl">Rating 2.0</div></div>
-            <div class="stat-box"><div class="stat-val">${st.kd}</div><div class="stat-lbl">K/D</div></div>
-            <div class="stat-box"><div class="stat-val">${st.adr}</div><div class="stat-lbl">ADR</div></div>
-            <div class="stat-box"><div class="stat-val">${st.hs}%</div><div class="stat-lbl">Headshot</div></div>
-            <div class="stat-box"><div class="stat-val">${st.wr}%</div><div class="stat-lbl">Winrate</div></div>
-            <div class="stat-box"><div class="stat-val">${st.matches}</div><div class="stat-lbl">Матчей</div></div>
-          </div>
-        ` : `
-          <div class="chart-card">
-            <div class="chart-title">Rating 2.0 (последние 6 матчей): ${st.rHist.join(" / ")}</div>
-            ${sparklineSvg(st.rHist, "#2d6cdf")}
-          </div>
-          <div class="chart-card">
-            <div class="chart-title">K/D (последние 6 матчей): ${st.kdHist.join(" / ")}</div>
-            ${sparklineSvg(st.kdHist, "#25b865")}
-          </div>
-        `}
+        ${renderRating30Html(u)}
       `;
     }
 
@@ -1150,7 +1128,7 @@
     function renderMe() {
       if (!me) return;
       const root = document.getElementById("my-profile-root");
-      root.innerHTML = renderProfileCardHtml(me, { editable: true, tabKey: myStatTab, prefix: "my" });
+      root.innerHTML = renderProfileCardHtml(me, { editable: true });
       bindCopyHandlers(root);
 
       document.getElementById("my-avatar-edit-trigger")?.addEventListener("click", (e) => {
@@ -1162,9 +1140,6 @@
         document.getElementById("prof-country").value = me.country || "";
         document.getElementById("prof-bio").value = me.bio || "";
         document.getElementById("edit-info-modal").classList.remove("hidden");
-      });
-      root.querySelectorAll("[data-my-stab]").forEach(btn => {
-        btn.onclick = () => { myStatTab = btn.dataset.myStab; renderMe(); };
       });
 
       const p = me.privacy || {}, n = me.notifications || {};
@@ -1178,81 +1153,10 @@
       document.getElementById("nav-console").classList.toggle("hidden", !canConsole);
     }
 
-    function metricMeta(val, goodMin, okayMin, invert = false) {
-      const v = Number(val);
-      let cls = "pv-poor", label = "POOR", color = "#dc3545", pct = 30;
-      const isGood = invert ? v <= goodMin : v >= goodMin;
-      const isOkay = invert ? v <= okayMin : v >= okayMin;
-      if (isGood) { cls = "pv-good"; label = "GOOD"; color = "#25b865"; pct = 82; }
-      else if (isOkay) { cls = "pv-okay"; label = "OKAY"; color = "#e0a800"; pct = 56; }
-      return { cls, label, color, pct };
-    }
-
     function openUserPreviewModal(u) {
       previewUser = u;
-      const st = getUserStats(u);
-      const r3 = Number(u.rating_30 ?? st.rating);
-      const tRating = Number(u.t_rating ?? (r3 + 0.03)).toFixed(2);
-      const ctRating = Number(u.ct_rating ?? (r3 - 0.04)).toFixed(2);
-      const rMeta = metricMeta(r3, 1.05, 0.90);
-
-      const swing = Number(u.round_swing ?? 1.00);
-      const dpr = Number(u.dpr ?? 0.64);
-      const kast = Number(u.kast ?? 74.7);
-      const multi = Number(u.multi_kill ?? 17.6);
-      const adr = Number(st.adr ?? 77.4);
-      const kpr = Number(u.kpr ?? 0.72);
-
-      const arcLen = 157;
-      const arcFill = Math.max(0.1, Math.min(1, r3 / 1.5)) * arcLen;
-
-      const items = [
-        { val: (swing >= 0 ? "+" : "") + swing.toFixed(2), unit: "%", lbl: "ROUND SWING", m: metricMeta(swing, 0.5, -0.5) },
-        { val: dpr.toFixed(2), unit: "", lbl: "DPR", m: metricMeta(dpr, 0.68, 0.78, true) },
-        { val: kast.toFixed(1), unit: "%", lbl: "KAST", m: metricMeta(kast, 72, 65) },
-        { val: multi.toFixed(1), unit: "%", lbl: "MULTI-KILL", m: metricMeta(multi, 19, 14) },
-        { val: adr.toFixed(1), unit: "", lbl: "ADR", m: metricMeta(adr, 80, 68) },
-        { val: kpr.toFixed(2), unit: "", lbl: "KPR", m: metricMeta(kpr, 0.70, 0.60) }
-      ];
-
       document.getElementById("pv-title").textContent = limitNick(u.display_name || u.nickname || "Player");
-      document.getElementById("user-preview-root").innerHTML = `
-        <div class="pv-top">
-          <div class="pv-side">
-            <div class="pv-side-val t">${tRating}</div>
-            <div class="pv-side-lbl">T RATING</div>
-          </div>
-          <div class="pv-arc-wrap">
-            <svg viewBox="0 0 120 70" width="128" height="74">
-              <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#3b4958" stroke-width="6" stroke-linecap="round"/>
-              <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="${rMeta.color}" stroke-width="6" stroke-linecap="round"
-                    stroke-dasharray="${arcFill.toFixed(1)} ${arcLen}"/>
-            </svg>
-            <div class="pv-arc-center">
-              <div class="pv-arc-badge ${rMeta.cls}">${rMeta.label}</div>
-              <div class="pv-arc-val">${r3.toFixed(2)}</div>
-              <div class="pv-arc-lbl">RATING 3.0</div>
-            </div>
-          </div>
-          <div class="pv-side">
-            <div class="pv-side-val ct">${ctRating}</div>
-            <div class="pv-side-lbl">CT RATING</div>
-          </div>
-        </div>
-
-        <div class="pv-grid">
-          ${items.map(it => `
-            <div class="pv-stat">
-              <div class="pv-stat-val">${it.val}${it.unit ? `<small>${it.unit}</small>` : ""}</div>
-              <div class="pv-stat-lbl">${it.lbl}</div>
-              <div class="pv-bar">
-                <div class="pv-bar-fill" style="width:${it.m.pct}%;background:${it.m.color}"></div>
-              </div>
-              <div class="pv-stat-tag ${it.m.cls}">${it.m.label}</div>
-            </div>
-          `).join("")}
-        </div>
-      `;
+      document.getElementById("user-preview-root").innerHTML = renderRating30Html(u);
       document.getElementById("user-preview-modal").classList.remove("hidden");
     }
 
@@ -1267,19 +1171,11 @@
 
     function openUserProfileModal(u) {
       currentViewedUser = u;
-      viewStatTab = "overview";
       document.getElementById("view-profile-title").textContent = limitNick(u.display_name || u.nickname || "Профиль игрока");
-      renderViewedUser();
-      document.getElementById("user-profile-modal").classList.remove("hidden");
-    }
-    function renderViewedUser() {
-      if (!currentViewedUser) return;
       const root = document.getElementById("view-profile-root");
-      root.innerHTML = renderProfileCardHtml(currentViewedUser, { editable: false, tabKey: viewStatTab, prefix: "view" });
+      root.innerHTML = renderProfileCardHtml(u, { editable: false });
       bindCopyHandlers(root);
-      root.querySelectorAll("[data-view-stab]").forEach(btn => {
-        btn.onclick = () => { viewStatTab = btn.dataset.viewStab; renderViewedUser(); };
-      });
+      document.getElementById("user-profile-modal").classList.remove("hidden");
     }
     document.getElementById("btn-close-user-profile").onclick = () => document.getElementById("user-profile-modal").classList.add("hidden");
 
