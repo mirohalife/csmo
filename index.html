@@ -73,6 +73,10 @@
       from { opacity: 0; }
       to { opacity: 1; }
     }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 8px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
     header {
       position: sticky; top: 0; z-index: 20;
       background: var(--panel); border-bottom: 1px solid var(--border);
@@ -186,7 +190,7 @@
     }
     .team-links button:first-child { border-right: 1px solid var(--border); }
 
-   /* ФЛАГИ */
+    /* ФЛАГИ */
     .p-loc {
       display: flex;
       align-items: center;
@@ -270,10 +274,10 @@
       object-position: center top;
       pointer-events: none;
       display: block;
-      background: #1b2530;
+      background: transparent;
     }
 
-    /* ПРОФИЛЬ — единый стиль с карточками */
+    /* ПРОФИЛЬ */
     .profile-banner {
       position: relative;
       display: flex;
@@ -408,10 +412,6 @@
     .muted { color: var(--muted); font-size: 11px; }
     .hidden { display: none !important; }
 
-   @keyframes toastIn {
-      from { opacity: 0; transform: translate(-50%, 8px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
     .toast {
       position: fixed;
       left: 50%;
@@ -453,6 +453,53 @@
     .auth-tabs button { padding: 7px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; font-size: 12px; }
     .auth-tabs button.active { background: var(--panel-2); color: var(--text); }
     .google-btn { width: 100%; padding: 10px; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); font-weight: 700; cursor: pointer; font-size: 12px; }
+
+    /* ПРЕДПРОСМОТР ИГРОКА (RATING 3.0) */
+    .pv-top {
+      display: grid;
+      grid-template-columns: 1fr 128px 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 4px 4px;
+      background: linear-gradient(90deg, rgba(224,168,0,0.08), transparent 40%, transparent 60%, rgba(45,108,223,0.10));
+      border: 1px solid var(--border);
+    }
+    .pv-side { text-align: center; }
+    .pv-side-val { font-size: 20px; font-weight: 800; line-height: 1.05; }
+    .pv-side-val.t { color: #e0a800; }
+    .pv-side-val.ct { color: #4f8ff7; }
+    .pv-side-lbl { font-size: 9.5px; color: var(--muted); letter-spacing: 0.4px; margin-top: 2px; font-weight: 700; }
+    .pv-arc-wrap { position: relative; width: 128px; height: 76px; margin: 0 auto; }
+    .pv-arc-center {
+      position: absolute; left: 0; right: 0; bottom: 2px; text-align: center;
+    }
+    .pv-arc-badge { font-size: 9.5px; font-weight: 800; letter-spacing: 0.5px; }
+    .pv-arc-val { font-size: 22px; font-weight: 800; line-height: 1; color: var(--text); }
+    .pv-arc-lbl { font-size: 9px; color: var(--muted); margin-top: 2px; letter-spacing: 0.4px; }
+
+    .pv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .pv-stat { text-align: center; min-width: 0; }
+    .pv-stat-val { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.1; }
+    .pv-stat-val small { font-size: 10px; font-weight: 600; color: var(--muted); }
+    .pv-stat-lbl { font-size: 9.5px; color: var(--muted); margin-top: 2px; letter-spacing: 0.2px; }
+    .pv-bar {
+      position: relative;
+      height: 5px;
+      background: #2b3542;
+      margin: 6px 2px 3px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .pv-bar-fill { height: 100%; border-radius: 2px; }
+    .pv-stat-tag { font-size: 9px; font-weight: 800; letter-spacing: 0.3px; }
+    .pv-good { color: #25b865; }
+    .pv-okay { color: #e0a800; }
+    .pv-poor { color: #dc3545; }
 
     /* НИЖНЯЯ НАВИГАЦИЯ */
     .bottom-nav {
@@ -638,6 +685,17 @@
     </div>
   </div>
 
+  <div class="modal-backdrop hidden" id="user-preview-modal">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="row">
+        <strong id="pv-title">Статистика игрока</strong>
+        <button class="ghost" id="btn-close-user-preview">✕</button>
+      </div>
+      <div id="user-preview-root"></div>
+      <button class="action" id="btn-open-full-profile">Открыть профиль</button>
+    </div>
+  </div>
+
   <div class="modal-backdrop hidden" id="user-profile-modal">
     <div class="modal-card">
       <div class="row">
@@ -801,6 +859,8 @@
     let toastTimer = null;
     let myStatTab = "overview";
     let viewStatTab = "overview";
+    let previewUser = null;
+    let currentViewedUser = null;
     let state = { teams: [], players: [], matches: [], leaderboard: [] };
 
     const headersAuth = () => ({
@@ -1118,7 +1178,93 @@
       document.getElementById("nav-console").classList.toggle("hidden", !canConsole);
     }
 
-    let currentViewedUser = null;
+    function metricMeta(val, goodMin, okayMin, invert = false) {
+      const v = Number(val);
+      let cls = "pv-poor", label = "POOR", color = "#dc3545", pct = 30;
+      const isGood = invert ? v <= goodMin : v >= goodMin;
+      const isOkay = invert ? v <= okayMin : v >= okayMin;
+      if (isGood) { cls = "pv-good"; label = "GOOD"; color = "#25b865"; pct = 82; }
+      else if (isOkay) { cls = "pv-okay"; label = "OKAY"; color = "#e0a800"; pct = 56; }
+      return { cls, label, color, pct };
+    }
+
+    function openUserPreviewModal(u) {
+      previewUser = u;
+      const st = getUserStats(u);
+      const r3 = Number(u.rating_30 ?? st.rating);
+      const tRating = Number(u.t_rating ?? (r3 + 0.03)).toFixed(2);
+      const ctRating = Number(u.ct_rating ?? (r3 - 0.04)).toFixed(2);
+      const rMeta = metricMeta(r3, 1.05, 0.90);
+
+      const swing = Number(u.round_swing ?? 1.00);
+      const dpr = Number(u.dpr ?? 0.64);
+      const kast = Number(u.kast ?? 74.7);
+      const multi = Number(u.multi_kill ?? 17.6);
+      const adr = Number(st.adr ?? 77.4);
+      const kpr = Number(u.kpr ?? 0.72);
+
+      const arcLen = 157;
+      const arcFill = Math.max(0.1, Math.min(1, r3 / 1.5)) * arcLen;
+
+      const items = [
+        { val: (swing >= 0 ? "+" : "") + swing.toFixed(2), unit: "%", lbl: "ROUND SWING", m: metricMeta(swing, 0.5, -0.5) },
+        { val: dpr.toFixed(2), unit: "", lbl: "DPR", m: metricMeta(dpr, 0.68, 0.78, true) },
+        { val: kast.toFixed(1), unit: "%", lbl: "KAST", m: metricMeta(kast, 72, 65) },
+        { val: multi.toFixed(1), unit: "%", lbl: "MULTI-KILL", m: metricMeta(multi, 19, 14) },
+        { val: adr.toFixed(1), unit: "", lbl: "ADR", m: metricMeta(adr, 80, 68) },
+        { val: kpr.toFixed(2), unit: "", lbl: "KPR", m: metricMeta(kpr, 0.70, 0.60) }
+      ];
+
+      document.getElementById("pv-title").textContent = limitNick(u.display_name || u.nickname || "Player");
+      document.getElementById("user-preview-root").innerHTML = `
+        <div class="pv-top">
+          <div class="pv-side">
+            <div class="pv-side-val t">${tRating}</div>
+            <div class="pv-side-lbl">T RATING</div>
+          </div>
+          <div class="pv-arc-wrap">
+            <svg viewBox="0 0 120 70" width="128" height="74">
+              <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="#3b4958" stroke-width="6" stroke-linecap="round"/>
+              <path d="M10 60 A50 50 0 0 1 110 60" fill="none" stroke="${rMeta.color}" stroke-width="6" stroke-linecap="round"
+                    stroke-dasharray="${arcFill.toFixed(1)} ${arcLen}"/>
+            </svg>
+            <div class="pv-arc-center">
+              <div class="pv-arc-badge ${rMeta.cls}">${rMeta.label}</div>
+              <div class="pv-arc-val">${r3.toFixed(2)}</div>
+              <div class="pv-arc-lbl">RATING 3.0</div>
+            </div>
+          </div>
+          <div class="pv-side">
+            <div class="pv-side-val ct">${ctRating}</div>
+            <div class="pv-side-lbl">CT RATING</div>
+          </div>
+        </div>
+
+        <div class="pv-grid">
+          ${items.map(it => `
+            <div class="pv-stat">
+              <div class="pv-stat-val">${it.val}${it.unit ? `<small>${it.unit}</small>` : ""}</div>
+              <div class="pv-stat-lbl">${it.lbl}</div>
+              <div class="pv-bar">
+                <div class="pv-bar-fill" style="width:${it.m.pct}%;background:${it.m.color}"></div>
+              </div>
+              <div class="pv-stat-tag ${it.m.cls}">${it.m.label}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+      document.getElementById("user-preview-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("btn-close-user-preview").onclick = () =>
+      document.getElementById("user-preview-modal").classList.add("hidden");
+
+    document.getElementById("btn-open-full-profile").onclick = () => {
+      if (!previewUser) return;
+      document.getElementById("user-preview-modal").classList.add("hidden");
+      openUserProfileModal(previewUser);
+    };
+
     function openUserProfileModal(u) {
       currentViewedUser = u;
       viewStatTab = "overview";
@@ -1255,7 +1401,6 @@
       lbRoot.innerHTML = lbUsers.map((u, i) => {
         const nick = limitNick(u.display_name || "User");
         const idVal = getUserId(u);
-        const sub = `ID: ${idVal} • ${u.points ?? 0} pts`;
         const country = u.country || "Ukraine";
         return `
           <div class="p-card" data-lb-idx="${i}">
@@ -1276,7 +1421,7 @@
       lbRoot.querySelectorAll(".p-card").forEach(card => {
         card.onclick = () => {
           const u = lbUsers[Number(card.dataset.lbIdx)];
-          if (u) openUserProfileModal(u);
+          if (u) openUserPreviewModal(u);
         };
       });
     }
@@ -1466,6 +1611,7 @@
     setInterval(async () => {
       const modalOpen = !document.getElementById("edit-info-modal").classList.contains("hidden")
         || !document.getElementById("edit-avatar-modal").classList.contains("hidden")
+        || !document.getElementById("user-preview-modal").classList.contains("hidden")
         || !document.getElementById("user-profile-modal").classList.contains("hidden")
         || !document.getElementById("logout-modal").classList.contains("hidden")
         || !document.getElementById("info-modal").classList.contains("hidden");
