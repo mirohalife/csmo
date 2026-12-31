@@ -437,6 +437,23 @@ function getApiBase() {
   return localStorage.getItem(API_STORAGE_KEY) || API_BASE;
 }
 
+function readGoogleRedirectResponse() {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const credential = params.get("google_credential");
+  const error = params.get("google_auth_error");
+  if (credential || error) {
+    window.history.replaceState(null,"",`${window.location.pathname}${window.location.search}`);
+  }
+  if (credential) {
+    googleIdToken = credential;
+    sessionStorage.setItem("csmo.google.id-token",credential);
+  } else if (error) {
+    googleIdToken = "";
+    sessionStorage.removeItem("csmo.google.id-token");
+  }
+  return error;
+}
+
 async function apiRequest(path, options={}) {
   const base = getApiBase();
   if (!base) throw new Error("Адрес backend API не настроен");
@@ -494,28 +511,16 @@ function enterAuthenticatedApp(user) {
   setAuthStatus("");
 }
 
-async function handleGoogleCredential(response) {
-  const base = getApiBase();
-  if (!base) {
-    setAuthStatus("Сначала укажи адрес размещённого backend API.",true);
-    return;
-  }
-  googleIdToken = response.credential;
-  setAuthStatus("Проверяем Google-аккаунт…");
-  try {
-    const user = await apiRequest("/me");
-    sessionStorage.setItem("csmo.google.id-token",googleIdToken);
-    enterAuthenticatedApp(user);
-  } catch (error) {
-    googleIdToken = "";
-    setAuthStatus(error.message,true);
-  }
-}
-window.handleGoogleCredential = handleGoogleCredential;
+const googleRedirectError = readGoogleRedirectResponse();
 
 function initializeGoogleSignIn(attempt=0) {
   if (window.google?.accounts?.id) {
-    window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:handleGoogleCredential,auto_select:false});
+    window.google.accounts.id.initialize({
+      client_id:GOOGLE_CLIENT_ID,
+      ux_mode:"redirect",
+      login_uri:`${getApiBase().replace(/\/+$/,"")}/auth/google/callback`,
+      auto_select:false
+    });
     window.google.accounts.id.renderButton(document.getElementById("googleSignInButton"),{theme:"filled_blue",size:"large",shape:"pill",text:"signin_with",width:260});
     return;
   }
@@ -573,6 +578,9 @@ if (googleIdToken) {
     showAuthGate();
     setAuthStatus(`Сеанс завершён: ${error.message}`,true);
   });
+} else if (googleRedirectError) {
+  showAuthGate();
+  setAuthStatus(googleRedirectError,true);
 } else if (!isLocalPreview) {
   showAuthGate();
 }

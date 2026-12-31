@@ -88,3 +88,16 @@ html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,b
   .orb-inner{font-size:18px;letter-spacing:1.5px}
   .hero h1{font-size:30px;letter-spacing:-1.6px}
 }
+body,body *{-webkit-user-select:none;user-select:none}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
+.hero-copy{max-width:100%}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) minmax(54px,auto) minmax(0,1fr);column-gap:8px}
+.teams>.team:first-child{grid-column:1;justify-self:start}
+.teams>.score{grid-column:2;justify-self:center}
+.teams>.team.right{grid-column:3;justify-self:end}
+.team{max-width:100%}
+.team b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.team-logo{flex:0 0 28px}
+.search-wrap input[type="date"]{color-scheme:dark;accent-color:var(--blue);color:#edf4ff}
+.search-wrap input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(.78) sepia(.2) saturate(1.5);opacity:.9;cursor:pointer}
+@media(max-width:560px){.hero-copy{max-width:100%}}
